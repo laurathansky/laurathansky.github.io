@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Email kit · Laura Thansky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  =====================================================================
+  EMAIL KIT  (laurathansky.github.io/email.html)
+  A private helper page: copy the clickable boarding pass and paste it
+  into an email. Not linked from the website.
+
+  [CSS]         page styles
+  [HTML-SNIPPET] the part that gets copied: linked image + text link
+  [HTML-STEPS]  how to use it
+  [JS-COPY]     the Copy button (copies it as rich text, link included)
+
+  To change the picture: replace email/boarding-pass.jpg (1200 px wide).
+  To change where it links: edit SITE_URL in [JS-COPY] and the two hrefs in [HTML-SNIPPET].
+  =====================================================================
+-->
+<style>
+  /* [CSS] */
+  :root { --plum: #2a1020; --berry: #9b2c58; --muted: #6b5562; --bg: #fbf0f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--plum); font-family: "Overpass", "Helvetica Neue", Arial, sans-serif; line-height: 1.55; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+  h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .snippet-box { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px -24px rgba(90,20,55,.35); }
+  .actions { display: flex; gap: 12px; align-items: center; margin: 18px 0 32px; flex-wrap: wrap; }
+  .btn { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; color: #fff; background: linear-gradient(180deg, #b23a6a, #8c244e); }
+  .btn.quiet { color: var(--plum); background: #fff; box-shadow: inset 0 0 0 1px rgba(42,16,32,.15); }
+  .status { font-weight: 700; color: var(--berry); }
+  h2 { font-size: 1.2rem; margin: 0 0 10px; }
+  ol { padding-left: 22px; margin: 0 0 24px; }
+  li { margin: 0 0 8px; }
+  .tip { background: rgba(255,255,255,.7); border-radius: 14px; padding: 14px 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Email kit</h1>
+  <p class="lead">Copy the clickable boarding pass below and paste it into your email. Clicking the picture opens the website.</p>
+
+  <!-- [HTML-SNIPPET]  everything inside #snippet is what gets copied -->
+  <div class="snippet-box">
+    <div id="snippet">
+      <a href="https://laurathansky.github.io/" style="text-decoration:none;border:0;display:inline-block"><img src="https://laurathansky.github.io/email/boarding-pass.jpg" width="600" style="width:100%;max-width:600px;height:auto;border:0;display:block;border-radius:12px" alt="Laura Thansky – boarding pass: looking for an unpaid 3-month internship in PR or marketing from August 2027. Click to open my interactive CV."></a>
+      <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:14px;color:#6b5562">Can't see the picture? <a href="https://laurathansky.github.io/" style="color:#9b2c58;font-weight:bold">Open my interactive CV</a></p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="copy" type="button">Copy for email</button>
+    <button class="btn quiet" id="select" type="button">Select it instead</button>
+    <span class="status" id="status" aria-live="polite"></span>
+  </div>
+
+  <!-- [HTML-STEPS] -->
+  <h2>How to use it</h2>
+  <ol>
+    <li>Write your email as normal, with the key information in the text itself and your PDF CV attached.</li>
+    <li>Press <strong>Copy for email</strong> above.</li>
+    <li>In Gmail or Outlook, click where you want the picture (for example just above your name) and paste (<strong>Cmd + V</strong> on Mac, <strong>Ctrl + V</strong> on Windows).</li>
+    <li>Send yourself a test email first and click the picture to check it opens the website.</li>
+  </ol>
+  <p class="tip">If the Copy button doesn't work in your browser, press <strong>Select it instead</strong>, then copy with Cmd + C or Ctrl + C. You can also add the picture to your email signature the same way.</p>
+</main>
+
+<script>
+/* [JS-COPY]  copies the snippet as rich text (picture + link), with a plain-text fallback */
+const SITE_URL = "https://laurathansky.github.io/";
+const snippet = document.getElementById("snippet");
+const status = document.getElementById("status");
+
+function selectSnippet() {
+  const range = document.createRange();
+  range.selectNodeContents(snippet);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const html = snippet.innerHTML;
+  const text = `My interactive CV: ${SITE_URL}`;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([text], { type: "text/plain" })
+    })]);
+    status.textContent = "Copied. Now paste it into your email.";
+  } catch (e) {                         // older browsers: select it and use the copy command
+    selectSnippet();
+    const ok = document.execCommand("copy");
+    status.textContent = ok ? "Copied. Now paste it into your email." : "Selected. Press Cmd + C or Ctrl + C to copy.";
+  }
+});
+
+document.getElementById("select").addEventListener("click", () => {
+  selectSnippet();
+  status.textContent = "Selected. Press Cmd + C or Ctrl + C to copy.";
+});
+</script>
+</body>
+</html>
