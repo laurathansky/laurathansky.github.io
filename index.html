@@ -344,7 +344,6 @@
     background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
   }
   .claim-sign svg { width: 20px; height: 20px; }
-  .claim-hint { font-family: "Caveat", cursive; font-weight: 700; font-size: 1.25rem; color: var(--berry); rotate: -2deg; }
 
   .baggage-window {
     overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
@@ -395,29 +394,10 @@
     clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
     border-radius: 0 6px 6px 0;
   }
-  /* the tag hangs from its hole: it swings on hover and flips over on click ([JS-14]) */
+  /* the tag hangs from its hole and swings when you point at the bag */
   .tag-swing { rotate: -1deg; transform-origin: 16px 50%; }
   .bag:nth-child(even) .tag-swing { rotate: 0.8deg; }
-  .bag-tag { display: grid; }
-  .bag-tag > .tag-card { grid-area: 1 / 1; }                 /* front and back stacked; one shows at a time */
-  .tag-back { visibility: hidden; background: #f3e6ec; display: flex; flex-direction: column; justify-content: center; }
-  .bag.flipped .tag-back { visibility: visible; }
-  .bag.flipped .bag-tag > .tag-card:first-child { visibility: hidden; }
-  .bag-tag.turning { animation: turn 440ms ease-in-out; }   /* squeezes to a line and back, like turning a card over */
-  @keyframes turn { 50% { transform: scaleX(0); } }
-  .bag { cursor: pointer; outline: none; }
-  .bag:focus-visible { box-shadow: 0 0 0 3px var(--berry); }
 
-  /* round airport sticker on some bags */
-  .sticker {
-    position: absolute; z-index: 2; top: 5px; right: 9px; width: calc(34px * var(--t, 1)); aspect-ratio: 1; border-radius: 50%;
-    display: grid; place-items: center; rotate: 12deg;
-    font-family: var(--mono); font-weight: 700; font-size: calc(0.62rem * var(--t, 1)); letter-spacing: 0.04em;
-    background: var(--rose); color: var(--plum); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 2px 4px rgba(42,16,32,.25);
-  }
-  .bag:nth-child(3n) .sticker { background: #f8f1ec; rotate: -10deg; }
-  .sticker-icon { width: calc(44px * var(--t, 1)); top: 3px; right: 6px; }   /* picture stickers: football, code, palm tree */
-  .sticker-icon svg { width: 74%; height: 74%; }
   .tag-card::before { /* the hole */
     content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
     background: var(--bag); box-shadow: inset 0 0 0 1.5px rgba(42,16,32,.3);
@@ -581,7 +561,7 @@
     .showing { margin-left: 0; width: 100%; }
   }
 
-  @media (prefers-reduced-motion: reduce) { .pass, .pass:hover { transform: none; transition: none; } .bag-tag.turning { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pass, .pass:hover { transform: none; transition: none; } }
 
   /* Short laptop screens (browser bars, display scaling): keep the hero on one screen. */
   @media (min-width: 961px) and (max-height: 680px) {
@@ -599,13 +579,10 @@
     .reveal.in .claim-head { opacity: 1; transform: none; }
     .reveal.in .bag { opacity: 1; transform: none; transition: opacity 420ms ease calc(var(--i) * 110ms + 150ms), transform 620ms cubic-bezier(.3,1.35,.5,1) calc(var(--i) * 110ms + 150ms), box-shadow 260ms ease; }
     .reveal.in .bag.active { transform: translateY(-10px); }
-    .reveal.in .bag.hop { transition: none; }
     .scroll-cue svg { animation: nudge 1.8s ease-in-out infinite; }
-    /* suitcases: the tag swings when you point at a bag, the bag hops when you click it */
+    /* suitcases: the tag swings when you point at a bag */
     .bag:hover .tag-swing { animation: sway 1.2s ease-in-out; }
     @keyframes sway { 20% { transform: rotate(5deg); } 45% { transform: rotate(-3.5deg); } 70% { transform: rotate(1.5deg); } 100% { transform: none; } }
-    .bag.hop { animation: hop 560ms cubic-bezier(.3, .7, .4, 1); }
-    @keyframes hop { 0% { transform: translateY(-10px); } 35% { transform: translateY(-38px) rotate(-2deg); } 70% { transform: translateY(-4px) rotate(1deg); } 100% { transform: translateY(-10px); } }
     @keyframes nudge { 50% { transform: translateY(3px); } }
     .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -794,7 +771,6 @@
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
             Baggage claim
           </span>
-          <span class="claim-hint">Click a bag to flip its tag</span>
         </div>
         <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="Baggage claim. Move the mouse or scroll sideways to see each suitcase.">
           <dl class="carousel" id="bags"></dl>
@@ -966,28 +942,19 @@ const INSTITUTIONS = {
 // label = the small word on the tag (leave out to use the key)
 // size  = lg, md, sm, xs or xxs: bigger bags for what matters most to an employer
 // A line break in the sheet text puts the rest on a smaller second line.
-// when    = shown on the back of the tag when you click the bag ([JS-14])
-// sticker = airport code on a round sticker on the bag
-// icon    = a small picture sticker instead: one of STICKER_ICONS below
-const STICKER_ICONS = {
-  football: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M12 8l3.3 2.4-1.3 3.9h-4l-1.3-3.9z" fill="currentColor"/><path d="M12 3.2V8M15.3 10.4l4.3-1.5M14 14.3l2.6 3.7M10 14.3l-2.6 3.7M8.7 10.4 4.4 8.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
-  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  palm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 21c0-4 .4-7 1.6-10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14.1 11C12 8 8 8 5.6 10c3-.6 5.4 0 8.5 1zm0 0c1-3 5-4.2 7.2-2.2-3-.2-5.2.6-7.2 2.2zm0 0c-1.2-3-1-6 1-7.2.2 2.2 0 4.6-1 7.2zm0 0c2.3-.8 5 0 6.2 2.2-2.2-1-4.2-1.4-6.2-2.2z" fill="currentColor"/></svg>'
-};
-
 const BAGGAGE = [
-  { key: "Working", size: "md", when: "Since May 2026", sticker: "CPH" },
-  { key: "Studying", size: "lg", when: "2026 – 2028" },
-  { key: "IB diploma", size: "sm", when: "2018 – 2020", sticker: "PVG" },
-  { key: "Exchange", size: "md", when: "Jan – May 2027", sticker: "HNL" },
-  { key: "Hospitality", label: "Work experience", size: "sm", when: "2022 and 2025" },
+  { key: "Working", size: "md" },
+  { key: "Studying", size: "lg" },
+  { key: "IB diploma", size: "sm" },
+  { key: "Exchange", size: "md" },
+  { key: "Hospitality", label: "Work experience", size: "sm" },
   { key: "Languages", size: "md" },
-  { key: "Football", size: "xxs", when: "From 8th grade", icon: "football" },
-  { key: "Previously", size: "md", when: "2024 – 2025" },
-  { key: "Coding", label: "Course", size: "xs", when: "2026", icon: "code" },
-  { key: "Travel", size: "sm", when: "2022", icon: "palm" },
-  { key: "Folk high school", size: "xs", when: "2021" },
-  { key: "Preschool", size: "sm", sticker: "MVD" },
+  { key: "Football", size: "xxs" },
+  { key: "Previously", size: "md" },
+  { key: "Coding", label: "Course", size: "xs" },
+  { key: "Travel", size: "sm" },
+  { key: "Folk high school", size: "xs" },
+  { key: "Preschool", size: "sm" },
   { key: "Volunteer educator", label: "Volunteering", size: "xs" }
 ];
 
@@ -1331,33 +1298,15 @@ function renderAbout(s) {
   const bags = $("bags");
   bags.replaceChildren();
   BAGGAGE.filter(b => s[b.key]).forEach((b, i) => {
-    const label = b.label || b.key;
-    const bag = el("div", { class: `bag bag-${b.size || "md"}`, tabindex: "0", role: "button",
-      "aria-label": b.when ? `${label}: flip the tag to see when` : label });
+    const bag = el("div", { class: `bag bag-${b.size || "md"}` });
     bag.style.setProperty("--i", i);
-    // front of the tag
     const [main, ...extra] = s[b.key].split(/\n+/);
     const dd = el("dd", {}, main);
     if (extra.length) dd.append(el("small", {}, extra.join(" ")));
-    const front = el("div", { class: "tag-card" });
-    front.append(el("dt", {}, label), dd);
-    const tag = el("div", { class: "bag-tag" });
-    tag.append(front);
-    // back of the tag
-    if (b.when) {
-      const back = el("div", { class: "tag-card tag-back", "aria-hidden": "true" });
-      back.append(el("dt", {}, "When"), el("dd", {}, b.when));
-      tag.append(back);
-      bag.setAttribute("aria-pressed", "false");
-    }
-    const swing = el("div", { class: "tag-swing" });
+    const tag = el("div", { class: "tag-card" });
+    tag.append(el("dt", {}, b.label || b.key), dd);
+    const swing = el("div", { class: "tag-swing" });   // the tag swings on hover
     swing.append(tag);
-    if (b.sticker) bag.append(el("span", { class: "sticker", "aria-hidden": "true" }, b.sticker));
-    else if (STICKER_ICONS[b.icon]) {
-      const st = el("span", { class: "sticker sticker-icon", "aria-hidden": "true" });
-      st.innerHTML = STICKER_ICONS[b.icon];
-      bag.append(st);
-    }
     bag.append(swing);
     bags.append(bag);
   });
@@ -1553,26 +1502,6 @@ win.addEventListener("pointermove", e => {
 win.addEventListener("pointerleave", () => { bagPointerX = null; updateActiveBag(); });
 win.addEventListener("scroll", () => { if (!bagAnimating) updateActiveBag(); }, { passive: true });
 
-// Click (or Enter) on a bag: it hops, and the tag flips if it has a back ("when" in BAGGAGE)
-function flipBag(bag) {
-  bag.classList.remove("hop"); void bag.offsetWidth; bag.classList.add("hop");
-  if (!bag.querySelector(".tag-back")) return;
-  const tag = bag.querySelector(".bag-tag");
-  tag.classList.remove("turning"); void tag.offsetWidth; tag.classList.add("turning");
-  setTimeout(() => {                    // swap sides halfway, when the tag is edge-on
-    const on = bag.classList.toggle("flipped");
-    bag.setAttribute("aria-pressed", String(on));
-  }, reducedMotion ? 0 : 220);
-}
-$("bags").addEventListener("click", e => { const bag = e.target.closest(".bag"); if (bag) flipBag(bag); });
-$("bags").addEventListener("keydown", e => {
-  const bag = e.target.closest(".bag");
-  if (bag && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flipBag(bag); }
-});
-$("bags").addEventListener("animationend", e => {
-  if (e.animationName === "hop") e.target.classList.remove("hop");
-  if (e.animationName === "turn") e.target.classList.remove("turning");
-});
 
 // The "Baggage claim" cue under the hero scrolls down to the band (without changing tabs)
 $("scroll-cue").addEventListener("click", e => {
