@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laura Thansky</title>
-<meta name="description" content="Laura Thansky, marketing and PR student in Copenhagen, looking for a 3-month internship from August 2027. CV, projects and the skills behind them.">
+<meta name="description" content="Laura Thansky, marketing and PR student in Copenhagen, looking for a 3-month internship from August 2027, ideally abroad. CV, projects and the skills behind them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@600&display=swap" rel="stylesheet">
@@ -13,32 +13,33 @@
   HOW THIS FILE IS ORGANISED  (search for the tags in square brackets)
   ---------------------------------------------------------------------
   [CSS-01 TOKENS]        colours, fonts, sizes
-  [CSS-02 BASE]          page basics
+  [CSS-02 BASE]          page basics, buttons
   [CSS-03 HEADER]        top bar, tabs, internship pill
-  [CSS-04 HERO]          landing page: name, internship ask, buttons
-  [CSS-05 BOARD]         the yellow Departures board
-  [CSS-06 ABOUT]         about text and facts under the hero
-  [CSS-07 TRACKER]       skill tracker: steps, skills list, projects
-  [CSS-08 CV]            CV dropdowns
-  [CSS-09 CONTACT]       contact tab
-  [CSS-10 FOOTER]
-  [CSS-11 MOBILE]        small screens
-  [CSS-12 MOTION]        animations (switched off for reduced motion)
+  [CSS-04 HERO]          landing page: name, internship ask
+  [CSS-05 PASS]          boarding pass with the email options
+  [CSS-06 BOARD]         the Departures board
+  [CSS-07 LANDING MORE]  "right now" facts, skills with proof, about
+  [CSS-08 TRACKER]       skill tracker: steps, skills list, projects
+  [CSS-09 CV]            CV dropdowns
+  [CSS-10 CONTACT]
+  [CSS-11 FOOTER]
+  [CSS-12 SMALL SCREENS]
+  [CSS-13 MOTION]        animations (switched off for reduced motion)
 
   [HTML-01 HEADER]  [HTML-02 ABOUT]  [HTML-03 TRACKER]
   [HTML-04 CV]      [HTML-05 CONTACT] [HTML-06 FOOTER]
 
-  [JS-01 SETTINGS]       sheet link, internship details  <- edit here
-  [JS-02 BOARD DATA]     rows on the Departures board    <- edit here
-  [JS-03 CV DATA]        everything in the CV tab        <- edit here
-  [JS-04 HELPERS]        small functions used everywhere
+  [JS-01 SETTINGS]       sheet link, email, email options   <- edit here
+  [JS-02 BOARD DATA]     rows on the Departures board       <- edit here
+  [JS-03 CV DATA]        everything in the CV tab           <- edit here
+  [JS-04 HELPERS]
   [JS-05 TABS]           which tab shows (#about, #tracker, #cv, #contact)
-  [JS-06 BOARD]          draws the board and the flip animation
-  [JS-07 CV]             draws the CV dropdowns
-  [JS-08 SHEET]          reads the Google Sheet
-  [JS-09 ABOUT]          fills in name, intro, about text and facts
-  [JS-10 TRACKER]        skills list, filters and project cards
-  [JS-11 CONTACT]
+  [JS-06 EMAIL OPTIONS]  draws the email buttons
+  [JS-07 BOARD]          draws the board and the flip animation
+  [JS-08 CV]             draws the CV dropdowns
+  [JS-09 SHEET]          reads the Google Sheet
+  [JS-10 ABOUT]          fills in name, facts, about text, contact
+  [JS-11 TRACKER]        skills list, filters, project cards, skill preview
   [JS-12 START]          runs everything
   =====================================================================
 -->
@@ -48,19 +49,21 @@
      ===================================================================== */
   :root {
     --paper: #ffffff;
-    --ink: #000000;
-    --muted: #595959;
-    --rule: #deded9;
-    --sign: #ffc20e;        /* airport sign yellow */
-    --proof: #007a4d;       /* signage green: proof marks in the skill tracker */
-    --ecco: #000000;
-    --ek: #1f4fbf;
-    --aau: #b8432f;
+    --blush: #f8eaef;       /* soft pink panels */
+    --rose: #e9b9c8;        /* dusty rose: board letters, pill text */
+    --berry: #9b2c58;       /* raspberry: buttons, proof marks, active states */
+    --plum: #2a1020;        /* deep plum: text and the board */
+    --muted: #6b5562;
+    --rule: #ecdde3;
+    --ecco: #2a1020;
+    --ek: #3f56a6;
+    --aau: #b5562f;
     --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
     --mono: "Overpass Mono", ui-monospace, Menlo, monospace;
-    --page: 1240px;         /* widest the content gets */
-    --gutter: clamp(20px, 4vw, 56px);
-    --header-h: 72px;
+    --page: 1320px;
+    --gutter: clamp(20px, 3.5vw, 48px);
+    --header-h: 64px;
+    --radius: 16px;
   }
 
   /* =====================================================================
@@ -69,282 +72,259 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
   body {
-    margin: 0; background: var(--paper); color: var(--ink);
+    margin: 0; background: var(--paper); color: var(--plum);
     font-family: var(--font); font-size: 17px; line-height: 1.55;
   }
   a { color: inherit; text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--ek); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
   .wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
   .panel[hidden] { display: none; }
-  h1, h2, h3 { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
 
-  /* Buttons used on the landing page and elsewhere */
   .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    font: inherit; font-weight: 800; font-size: 1rem; text-decoration: none;
-    padding: 14px 22px; border-radius: 10px; border: 2px solid var(--ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font: inherit; font-weight: 800; font-size: 0.98rem; text-decoration: none; text-align: left;
+    padding: 12px 18px; border-radius: 12px; border: 2px solid var(--plum); cursor: pointer;
+    background: var(--paper); color: var(--plum);
   }
-  .btn-solid { background: var(--ink); color: var(--paper); }
-  .btn-solid:hover { background: var(--paper); color: var(--ink); }
-  .btn-line { background: var(--paper); color: var(--ink); }
-  .btn-line:hover { background: var(--ink); color: var(--paper); }
-  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn:hover { background: var(--plum); color: var(--paper); }
+  .btn-main { background: var(--berry); border-color: var(--berry); color: var(--paper); }
+  .btn-main:hover { background: var(--plum); border-color: var(--plum); }
+  .text-link { font-weight: 800; color: var(--berry); }
 
   /* =====================================================================
      [CSS-03 HEADER]
      ===================================================================== */
-  .bar {
-    position: sticky; top: 0; z-index: 10; background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-  }
-  .bar-inner {
-    height: var(--header-h); display: flex; align-items: center; gap: 28px;
-  }
-  .wordmark { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
-  .tabs { display: flex; gap: 26px; margin-right: auto; }
-  .tabs a {
-    text-decoration: none; font-weight: 600; color: var(--muted);
-    padding: 6px 0; border-bottom: 3px solid transparent; white-space: nowrap;
-  }
-  .tabs a:hover { color: var(--ink); }
-  .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--sign); }
-
-  /* The internship pill: on every tab, links to email */
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  .bar-inner { height: var(--header-h); display: flex; align-items: center; gap: 28px; }
+  .wordmark { font-weight: 900; font-size: 1.1rem; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+  .tabs { display: flex; gap: 24px; margin-right: auto; }
+  .tabs a { text-decoration: none; font-weight: 700; color: var(--muted); padding: 6px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tabs a:hover { color: var(--plum); }
+  .tabs a[aria-current="page"] { color: var(--plum); border-bottom-color: var(--berry); }
   .pill {
     display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
-    background: var(--sign); color: var(--ink); text-decoration: none;
-    font-weight: 800; font-size: 0.95rem; padding: 9px 16px; border-radius: 999px;
+    background: var(--plum); color: var(--rose); text-decoration: none;
+    font-weight: 800; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px;
   }
-  .pill:hover { background: var(--ink); color: var(--sign); }
-  .pill-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--proof); flex: none; }
+  .pill:hover { background: var(--berry); color: var(--paper); }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; box-shadow: 0 0 0 3px rgba(233,185,200,.25); }
   .pill .short { display: none; }
 
   /* =====================================================================
-     [CSS-04 HERO]  landing page, fills the first screen on a laptop
+     [CSS-04 HERO]
      ===================================================================== */
   .hero {
-    min-height: calc(100svh - var(--header-h));
-    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    align-items: center; gap: clamp(32px, 5vw, 80px);
-    padding: clamp(32px, 5vh, 64px) 0;
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(24px, 3.5vw, 52px); padding: clamp(24px, 4vh, 40px) 0 28px; align-items: stretch;
   }
-  .name {
-    font-weight: 900; letter-spacing: -0.05em; line-height: 0.88;
-    font-size: clamp(3.6rem, 8.2vw, 8.4rem); margin: 0 0 18px;
-  }
-  .headline { font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 600; color: var(--muted); margin: 0 0 28px; }
-  .ask {
-    font-size: clamp(1.6rem, 2.6vw, 2.35rem); font-weight: 800; line-height: 1.18;
-    letter-spacing: -0.02em; margin: 0 0 18px; max-width: 22ch;
-  }
-  .ask-sub { margin: 0 0 30px; color: var(--muted); max-width: 52ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .side-links { margin: 22px 0 0; display: flex; gap: 22px; font-weight: 600; }
+  .hero-text { display: flex; flex-direction: column; }
+  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(3.2rem, 6.4vw, 6.6rem); margin: 0 0 10px; }
+  .headline { font-size: clamp(1.05rem, 1.4vw, 1.25rem); font-weight: 700; color: var(--muted); margin: 0 0 22px; }
+  .ask { font-size: clamp(1.55rem, 2.45vw, 2.3rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 24ch; }
+  .dream { font-size: clamp(1.05rem, 1.3vw, 1.2rem); margin: 0 0 22px; max-width: 46ch; }
 
   /* =====================================================================
-     [CSS-05 BOARD]  the yellow Departures board
+     [CSS-05 PASS]  boarding pass: pick a reason, an email opens
      ===================================================================== */
-  .board {
-    background: var(--sign); border-radius: 18px; padding: 26px 26px 18px;
-    box-shadow: 0 0 0 2px var(--ink);
+  .pass {
+    margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) 210px;
+    background: var(--blush); border-radius: var(--radius); position: relative;
   }
-  .board-head { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; }
-  .board-icon {
-    width: 44px; height: 44px; border-radius: 8px; background: var(--ink);
-    display: grid; place-items: center; flex: none;
+  .pass-main { padding: 20px 22px 22px; }
+  .pass-title { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.01em; margin: 0 0 4px; }
+  .pass-hint { color: var(--muted); font-size: 0.95rem; margin: 0 0 14px; }
+  .options { display: grid; gap: 8px; }
+  .option { justify-content: space-between; }
+  .option .arrow { width: 16px; height: 16px; flex: none; }
+  .pass-stub {
+    margin: 0; padding: 20px 20px 18px; border-left: 2px dashed rgba(42,16,32,.28); position: relative;
+    display: flex; flex-direction: column; gap: 10px;
   }
-  .board-icon svg { width: 26px; height: 26px; }
-  .board-title { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.02em; }
+  /* the two half-circle notches on the perforation */
+  .pass-stub::before, .pass-stub::after { content: ""; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); }
+  .pass-stub::before { top: -10px; }
+  .pass-stub::after { bottom: -10px; }
+  .stub dt { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .stub dd { margin: 0; font-weight: 800; line-height: 1.25; }
+  .stub dd.big { font-family: var(--mono); font-size: 1.15rem; color: var(--berry); letter-spacing: 0.03em; }
+  .contact-pass { background: var(--blush); border-radius: var(--radius); }
 
-  .board-table { width: 100%; border-collapse: collapse; }
-  .board-table th {
-    text-align: left; font-size: 0.85rem; font-weight: 700;
-    padding: 0 10px 8px 0; border-bottom: 2px solid var(--ink);
-  }
-  .board-table td { padding: 12px 10px 12px 0; border-bottom: 1px solid rgba(0,0,0,.25); vertical-align: baseline; }
-  .board-table tr:last-child td { border-bottom: 0; }
-  .b-when { font-weight: 700; white-space: nowrap; width: 6.5rem; }
-  .b-city { font-family: var(--mono); font-weight: 600; font-size: clamp(1.05rem, 1.5vw, 1.3rem); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
-  .b-note { font-size: 0.95rem; }
+  /* =====================================================================
+     [CSS-06 BOARD]  Departures, newest at the top
+     ===================================================================== */
+  .board { background: var(--plum); color: var(--paper); border-radius: var(--radius); padding: 22px 22px 16px; display: flex; flex-direction: column; }
+  .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+  .board-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--rose); display: grid; place-items: center; flex: none; }
+  .board-icon svg { width: 22px; height: 22px; }
+  .board-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; }
+  .board-clock { margin-left: auto; font-family: var(--mono); color: var(--rose); font-size: 0.95rem; }
+  .board-table { width: 100%; flex: 1; border-collapse: separate; border-spacing: 0 6px; }   /* flex: 1 lets the rows grow to fill the board */
+  .board-table th { text-align: left; font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,.6); padding: 0 10px 2px 12px; }
+  .board-table td { padding: 11px 10px 11px 12px; background: rgba(255,255,255,.06); vertical-align: middle; }
+  .board-table td:first-child { border-radius: 10px 0 0 10px; }
+  .board-table td:last-child { border-radius: 0 10px 10px 0; }
+  .b-when { font-weight: 700; white-space: nowrap; width: 6.2rem; color: rgba(255,255,255,.8); }
+  .b-city { font-family: var(--mono); font-weight: 600; font-size: clamp(1rem, 1.35vw, 1.2rem); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; color: var(--rose); }
+  .b-note { font-size: 0.92rem; color: rgba(255,255,255,.85); }
   .flip-char { display: inline-block; min-width: 0.62em; text-align: center; }
-
-  /* The next departure: inverted row = the internship */
-  .board-table tr.next td { background: var(--ink); color: var(--sign); border-bottom: 0; }
-  .board-table tr.next td:first-child { border-radius: 10px 0 0 10px; padding-left: 12px; }
-  .board-table tr.next td:last-child { border-radius: 0 10px 10px 0; padding-right: 12px; }
-  .board-table tr.next .b-note { font-weight: 800; }
-  .board-table tr.now .b-when::after {
-    content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-    background: var(--proof); margin-left: 8px; vertical-align: 1px;
-  }
-  .board-foot { margin: 14px 0 0; font-size: 0.9rem; font-weight: 600; }
+  /* the next departure: the internship */
+  .board-table tr.next td { background: var(--rose); color: var(--plum); padding-top: 16px; padding-bottom: 16px; }
+  .board-table tr.next .b-when { color: var(--plum); }
+  .board-table tr.next .b-city { color: var(--plum); font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
+  .board-table tr.next .b-note { font-weight: 800; color: var(--plum); }
+  .board-table tr.now .b-when::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); margin-left: 8px; vertical-align: 2px; }
+  .board-table tr.past td { opacity: .72; }
+  .board-foot { margin-top: auto; padding-top: 10px; font-size: 0.9rem; color: rgba(255,255,255,.75); }
 
   /* =====================================================================
-     [CSS-06 ABOUT]  under the hero
+     [CSS-07 LANDING MORE]
      ===================================================================== */
-  .about-more {
-    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: clamp(32px, 5vw, 80px); padding: 72px 0 40px; border-top: 1px solid var(--rule);
-  }
-  .about-more h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 16px; }
-  .about-text { white-space: pre-line; margin: 0; max-width: 62ch; font-size: 1.08rem; }
-  .facts { margin: 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); border-top: 2px solid var(--ink); }
-  .facts dt, .facts dd { padding: 13px 0; border-bottom: 1px solid var(--rule); margin: 0; }
-  .facts dt { color: var(--muted); font-weight: 600; }
-  .facts dd { font-weight: 600; }
+  .now-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--plum); border-bottom: 1px solid var(--rule); margin: 0 0 40px; }
+  .now-strip div { padding: 14px 18px 16px 0; }
+  .now-strip div + div { padding-left: 18px; border-left: 1px solid var(--rule); }
+  .now-strip dt { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .now-strip dd { margin: 2px 0 0; font-weight: 700; line-height: 1.35; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding: 0 0 56px; }
+  .section-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .section-hint { color: var(--muted); margin: 0 0 14px; }
+  .preview { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--rule); }
+  .preview a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .preview a:hover .skill-name { color: var(--berry); }
+  .about-text { white-space: pre-line; max-width: 62ch; }
 
   /* =====================================================================
-     [CSS-07 TRACKER]
+     [CSS-08 TRACKER]
      ===================================================================== */
-  .page-head { padding: 64px 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: end; }
-  .page-title { font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0 0 18px; }
-  .lede { color: var(--muted); margin: 0; max-width: 60ch; }
+  .page-head { padding: 36px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .page-title { font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0 0 12px; }
+  .lede { color: var(--muted); max-width: 58ch; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+  .steps li { background: var(--blush); border-radius: 12px; padding: 14px 14px 16px; counter-increment: step; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--berry); color: var(--paper); font-weight: 900; margin-bottom: 8px; }
+  .steps strong { display: block; font-weight: 800; line-height: 1.25; margin-bottom: 2px; }
+  .steps span { color: var(--muted); font-size: 0.9rem; line-height: 1.4; display: block; }
 
-  /* The three steps behind the tracker (a real sequence, so numbered) */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
-  .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; counter-increment: step; }
-  .steps li::before {
-    content: counter(step); width: 40px; height: 40px; border-radius: 8px; background: var(--sign);
-    display: grid; place-items: center; font-weight: 900; font-size: 1.15rem;
-  }
-  .steps strong { display: block; font-weight: 800; }
-  .steps span { color: var(--muted); font-size: 0.95rem; }
-
-  .tracker-layout {
-    display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: clamp(28px, 4vw, 56px);
-    padding: 0 0 64px; border-top: 2px solid var(--ink); padding-top: 32px; align-items: start;
-  }
-  .skills-panel { position: sticky; top: calc(var(--header-h) + 24px); }
-  .panel-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; }
-  .panel-hint { color: var(--muted); font-size: 0.95rem; margin: 0 0 14px; }
-
+  .tracker-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: clamp(24px, 3.5vw, 48px); border-top: 2px solid var(--plum); padding: 24px 0 56px; align-items: start; }
+  .skills-panel { position: sticky; top: calc(var(--header-h) + 20px); }
+  .panel-title { font-size: 1.3rem; font-weight: 900; margin: 0 0 2px; }
+  .panel-hint { color: var(--muted); font-size: 0.93rem; margin: 0 0 12px; }
   .skills { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-  .skill-btn {
-    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    padding: 11px 10px; border-bottom: 1px solid var(--rule);
-  }
-  .skill-btn:hover { background: #f4f4f1; }
-  .skill-btn:focus-visible { outline: 3px solid var(--ek); outline-offset: -3px; }
-  .skill-btn[aria-pressed="true"] { background: var(--sign); }
+  .skill-btn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px; border-bottom: 1px solid var(--rule); }
+  .skill-btn:hover { background: var(--blush); }
+  .skill-btn:focus-visible { outline: 3px solid var(--berry); outline-offset: -3px; }
+  .skill-btn[aria-pressed="true"] { background: var(--plum); color: var(--paper); }
+  .skill-btn[aria-pressed="true"] .mark { background: var(--rose); }
+  .skill-btn[aria-pressed="true"] .skill-count { color: var(--rose); }
   .skill-name { font-weight: 700; }
   .marks { display: flex; gap: 4px; align-items: center; }
-  .mark { width: 11px; height: 11px; background: var(--proof); }
-  .skill-count { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); min-width: 1.4em; text-align: right; margin-left: 6px; }
+  .mark { width: 11px; height: 11px; border-radius: 3px; background: var(--berry); }
+  .skill-count { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); min-width: 1.4em; text-align: right; margin-left: 6px; }
 
-  .project-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 22px; }
+  .project-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 16px; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .filter {
-    font: inherit; font-size: 0.95rem; font-weight: 700; padding: 7px 14px;
-    border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
-    cursor: pointer; border-radius: 999px;
-  }
-  .filter[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .showing { margin: 0 0 0 auto; color: var(--muted); font-weight: 600; font-size: 0.95rem; }
-  .clear {
-    font: inherit; font-weight: 800; font-size: 0.95rem; background: none; border: 0; padding: 0;
-    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink);
-  }
+  .filter { font: inherit; font-size: 0.93rem; font-weight: 700; padding: 6px 14px; border: 2px solid var(--plum); background: var(--paper); color: var(--plum); cursor: pointer; border-radius: 999px; }
+  .filter[aria-pressed="true"] { background: var(--plum); color: var(--paper); }
+  .showing { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.93rem; }
+  .clear { font: inherit; font-weight: 800; font-size: 0.93rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--berry); }
 
-  .projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; align-items: start; }
-  .project {
-    border: 2px solid var(--ink); border-radius: 14px; padding: 20px 20px 18px;
-    border-top: 10px solid var(--inst, var(--ink)); display: flex; flex-direction: column;
-  }
-  .meta { margin: 0 0 6px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
-  .meta .inst { color: var(--inst, var(--ink)); font-weight: 900; margin-right: 8px; }
-  .project h3 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 14px; }
-  .project dl { margin: 0 0 14px; }
-  .project dt { font-size: 0.85rem; font-weight: 800; margin: 0; }
-  .project dd { margin: 0 0 10px; }
-  .project dd.result { background: var(--sign); padding: 6px 10px; border-radius: 8px; font-weight: 700; }
-  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }
-  .tag {
-    font: inherit; font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-    border: 1.5px solid var(--proof); color: var(--proof); background: var(--paper); cursor: pointer;
-  }
-  .tag:hover, .tag.on { background: var(--proof); color: var(--paper); }
-  .empty { color: var(--muted); padding: 24px; border: 2px dashed var(--rule); border-radius: 14px; margin: 0; }
-  .tracker-note { color: var(--muted); font-size: 0.95rem; margin: 18px 0 0; }
+  /* two columns that fill top to bottom, so cards keep their own height */
+  .projects { list-style: none; margin: 0; padding: 0; columns: 2 330px; column-gap: 16px; }
+  .project { break-inside: avoid; margin: 0 0 16px; border: 1.5px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; border-top: 8px solid var(--inst, var(--plum)); background: var(--paper); }
+  .meta { font-size: 0.88rem; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
+  .meta .inst { color: var(--inst, var(--plum)); font-weight: 900; margin-right: 8px; }
+  .project h3 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 12px; }
+  .project dl { margin: 0 0 12px; }
+  .project dt { font-size: 0.82rem; font-weight: 800; color: var(--berry); }
+  .project dd { margin: 0 0 8px; }
+  .project dd.result { background: var(--blush); padding: 8px 12px; border-radius: 10px; font-weight: 700; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--berry); color: var(--berry); background: var(--paper); cursor: pointer; }
+  .tag:hover, .tag.on { background: var(--berry); color: var(--paper); }
+  .empty { color: var(--muted); padding: 22px; border: 2px dashed var(--rule); border-radius: var(--radius); }
+  .tracker-note { color: var(--muted); font-size: 0.93rem; margin-top: 4px; }
 
   /* =====================================================================
-     [CSS-08 CV]
+     [CSS-09 CV]
      ===================================================================== */
-  .cv { border-top: 2px solid var(--ink); margin: 0 0 72px; }
+  .cv { border-top: 2px solid var(--plum); margin: 0 0 56px; }
   .cv details { border-bottom: 1px solid var(--rule); }
-  .cv summary {
-    list-style: none; cursor: pointer; padding: 22px 0;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
-  }
+  .cv summary { list-style: none; cursor: pointer; padding: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
   .cv summary::-webkit-details-marker { display: none; }
-  .cv-title { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .cv-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
   .cv-preview { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
-  .cv-toggle { width: 36px; height: 36px; border-radius: 8px; background: var(--sign); position: relative; flex: none; }
-  .cv-toggle::before, .cv-toggle::after {
-    content: ""; position: absolute; left: 10px; right: 10px; top: 17px; height: 2.5px; background: var(--ink);
-    transition: transform 200ms ease;
-  }
+  .cv-toggle { width: 34px; height: 34px; border-radius: 9px; background: var(--blush); position: relative; flex: none; }
+  .cv-toggle::before, .cv-toggle::after { content: ""; position: absolute; left: 10px; right: 10px; top: 16px; height: 2.5px; background: var(--berry); transition: transform 200ms ease; }
   .cv-toggle::after { transform: rotate(90deg); }
   .cv details[open] .cv-toggle::after { transform: rotate(0deg); }
-  .cv-body { padding: 0 0 28px; }
+  .cv-body { padding: 0 0 24px; }
   .entries { list-style: none; margin: 0; padding: 0; }
-  .entry { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 4px 24px; padding: 12px 0; }
-  .entry-when { color: var(--muted); font-weight: 600; font-size: 0.95rem; padding-top: 2px; }
+  .entry { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 4px 24px; padding: 10px 0; }
+  .entry-when { color: var(--muted); font-weight: 700; font-size: 0.95rem; padding-top: 2px; }
   .entry-title { font-weight: 800; display: block; }
   .entry-where { display: block; color: var(--muted); }
-  .entry ul { margin: 6px 0 0; padding-left: 18px; max-width: 75ch; }
+  .entry ul { margin: 6px 0 0; padding-left: 18px; max-width: 78ch; }
   .entry li { margin: 3px 0; }
-  .chip-groups { display: grid; gap: 18px; }
+  .chip-groups { display: grid; gap: 16px; }
   .chip-label { display: block; font-weight: 800; margin-bottom: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .chips li { padding: 5px 12px; border: 2px solid var(--ink); border-radius: 999px; font-size: 0.95rem; font-weight: 600; }
+  .chips li { padding: 5px 12px; background: var(--blush); border-radius: 999px; font-size: 0.95rem; font-weight: 700; }
 
   /* =====================================================================
-     [CSS-09 CONTACT]
+     [CSS-10 CONTACT]
      ===================================================================== */
-  .contact { display: flex; flex-direction: column; gap: 14px; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; padding: 0 0 80px; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding: 0 0 64px; align-items: start; }
+  .contact { display: flex; flex-direction: column; gap: 10px; font-size: clamp(1.5rem, 3.4vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; }
 
   /* =====================================================================
-     [CSS-10 FOOTER]
+     [CSS-11 FOOTER]
      ===================================================================== */
   footer { border-top: 1px solid var(--rule); }
-  footer p { margin: 0; padding: 22px 0 40px; color: var(--muted); font-size: 0.92rem; }
+  footer p { padding: 20px 0 36px; color: var(--muted); font-size: 0.92rem; }
 
   /* =====================================================================
-     [CSS-11 MOBILE]
+     [CSS-12 SMALL SCREENS]
      ===================================================================== */
-  @media (max-width: 1080px) {
+  @media (max-width: 1100px) {
     .tracker-layout { grid-template-columns: 1fr; }
     .skills-panel { position: static; }
   }
-  @media (max-width: 900px) {
-    .hero, .about-more, .page-head { grid-template-columns: 1fr; }
-    .hero { min-height: 0; }
+  @media (max-width: 960px) {
+    .hero, .split, .page-head, .contact-grid { grid-template-columns: 1fr; }
+    .now-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .now-strip div:nth-child(3) { padding-left: 0; border-left: 0; }
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
   @media (max-width: 640px) {
-    :root { --header-h: 108px; }
     .bar { position: static; }
-    .bar-inner { flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 12px; gap: 10px 20px; }
-    .tabs { order: 3; width: 100%; gap: 20px; overflow-x: auto; }
-    .board { padding: 20px 16px 14px; }
+    .bar-inner { flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 10px; gap: 8px 18px; }
+    .tabs { order: 3; width: 100%; gap: 18px; overflow-x: auto; }
+    .pass { grid-template-columns: 1fr; }
+    .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.28); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    .pass-stub::before, .pass-stub::after { display: none; }
+    .board { padding: 18px 14px 14px; overflow: hidden; }
     .b-note { display: none; }
+    .board-table td.b-city { border-radius: 0 10px 10px 0; font-size: 1rem; }
+    .board-table tr.next .b-city { font-size: 1.1rem; }
     .board-table th:last-child { display: none; }
-    .facts { grid-template-columns: 1fr; }
-    .facts dt { border-bottom: 0; padding-bottom: 0; }
-    .facts dd { padding-top: 2px; }
+    .now-strip { grid-template-columns: 1fr; }
+    .now-strip div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .steps { grid-template-columns: 1fr; }
     .entry { grid-template-columns: 1fr; gap: 0; }
-    .projects { grid-template-columns: 1fr; }
+    .projects { columns: 1; }
     .showing { margin-left: 0; width: 100%; }
   }
 
   /* =====================================================================
-     [CSS-12 MOTION]
+     [CSS-13 MOTION]
      ===================================================================== */
   @media (prefers-reduced-motion: no-preference) {
-    .panel:not([hidden]) { animation: rise 420ms cubic-bezier(.2,.7,.2,1) both; }
-    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .pill-dot { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(233,185,200,0); } }
   }
 </style>
 </head>
@@ -364,8 +344,8 @@
     </nav>
     <a class="pill" id="pill" href="#contact">
       <span class="pill-dot" aria-hidden="true"></span>
-      <span class="long" id="pill-long">Looking for a 3-month internship from August 2027</span>
-      <span class="short" id="pill-short">Internship from Aug 2027</span>
+      <span class="long">Looking for a 3-month internship from August 2027</span>
+      <span class="short">Internship from Aug 2027</span>
     </a>
   </div>
 </header>
@@ -377,44 +357,55 @@
   <section class="panel" id="about" aria-labelledby="name">
     <div class="wrap">
       <div class="hero">
-        <div>
+        <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
           <p class="headline" id="headline">Marketing and PR student in Copenhagen</p>
-          <p class="ask" id="ask">I'm looking for a 3-month internship in PR or marketing from August 2027.</p>
-          <p class="ask-sub" id="ask-sub">I'm open to working abroad. Right now I'm building ECCO's press office while I study marketing economics at EK.</p>
-          <div class="actions">
-            <a class="btn btn-solid" id="email-btn" href="#contact">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              Email me
-            </a>
-            <a class="btn btn-line" href="#tracker">See the work behind my skills</a>
+          <p class="ask">I'm looking for a 3-month internship in PR or marketing, starting August 2027.</p>
+          <p class="dream">My dream is to do it abroad. I grew up between Uruguay, Shanghai and Denmark, and I'm at my best somewhere new. Copenhagen works too.</p>
+
+          <div class="pass" aria-labelledby="pass-title">
+            <div class="pass-main">
+              <h2 class="pass-title" id="pass-title">Have a spot on your team?</h2>
+              <p class="pass-hint">Pick what fits, and an email to me opens ready to send.</p>
+              <div class="options" id="email-options"></div>
+            </div>
+            <dl class="pass-stub stub">
+              <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
+              <div><dt>Departs</dt><dd class="big">AUG 2027</dd></div>
+              <div><dt>Stay</dt><dd>3 months</dd></div>
+              <div><dt>Destination</dt><dd>Your team, ideally abroad</dd></div>
+            </dl>
           </div>
-          <p class="side-links" id="side-links"><a href="#cv">Read my CV</a></p>
         </div>
 
         <div class="board" aria-labelledby="board-title">
           <div class="board-head">
             <span class="board-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#ffc20e" stroke-width="3" stroke-linecap="square"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2a1020" stroke-width="3" stroke-linecap="square"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </span>
             <h2 class="board-title" id="board-title">Departures</h2>
+            <span class="board-clock" id="board-clock" aria-hidden="true"></span>
           </div>
           <table class="board-table">
             <thead><tr><th scope="col">When</th><th scope="col">Destination</th><th scope="col">Why</th></tr></thead>
             <tbody id="board-rows"></tbody>
           </table>
-          <p class="board-foot" id="board-foot">Where I've lived, and where I'd like to go next. Copenhagen or abroad.</p>
+          <p class="board-foot">Next departure at the top, then back in time to where it all started.</p>
         </div>
       </div>
 
-      <div class="about-more">
+      <dl class="now-strip" id="now-strip"></dl>
+
+      <div class="split">
         <div>
-          <h2>About me</h2>
-          <p class="about-text" id="about-text">I like questioning how things are usually done to find new and creative ways of doing them.</p>
+          <h2 class="section-title">Skills with proof</h2>
+          <p class="section-hint">Every skill links to the real projects behind it. Each square is one project.</p>
+          <ul class="preview" id="skill-preview"></ul>
+          <a class="text-link" href="#tracker">Open the Skill tracker</a>
         </div>
         <div>
-          <h2>In short</h2>
-          <dl class="facts" id="facts"></dl>
+          <h2 class="section-title">About me</h2>
+          <p class="about-text" id="about-text">I like questioning how things are usually done to find new and creative ways of doing them.</p>
         </div>
       </div>
     </div>
@@ -428,32 +419,30 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="tracker-title">Skill tracker</h1>
-          <p class="lede" id="how">Instead of just listing skills on my CV, I track them. Every skill here links to the real projects behind it, from my work at ECCO and my studies.</p>
+          <p class="lede">Instead of just listing skills on my CV, I track them. Every skill here links to the real projects behind it, from my work at ECCO and my studies.</p>
         </div>
         <ol class="steps">
-          <li><div><strong>I log my work every week</strong><span>What I did, which project it belongs to and which skill it used.</span></div></li>
-          <li><div><strong>Projects collect the work</strong><span>Each one has the brief, what I did and the result.</span></div></li>
-          <li><div><strong>Skills need proof</strong><span>A skill only shows here when a real project backs it.</span></div></li>
+          <li><strong>I log my work every week</strong><span>What I did, the project and the skill it used</span></li>
+          <li><strong>Projects collect the work</strong><span>The brief, what I did and the result</span></li>
+          <li><strong>Skills need proof</strong><span>A skill only shows when a real project backs it</span></li>
         </ol>
       </div>
 
       <div class="tracker-layout">
         <aside class="skills-panel" aria-labelledby="skills-title">
           <h2 class="panel-title" id="skills-title">Skills</h2>
-          <p class="panel-hint">Pick a skill to see the projects behind it. Each square is one project.</p>
+          <p class="panel-hint">Pick a skill to see the projects behind it.</p>
           <ul class="skills" id="skills"></ul>
         </aside>
-
-        <div aria-labelledby="projects-title">
-          <h2 class="panel-title" id="projects-title">Projects</h2>
-          <p class="panel-hint">The brief, what I did and the result.</p>
+        <div>
           <div class="project-bar">
+            <h2 class="panel-title" id="projects-title">Projects</h2>
             <div class="filters" id="filters" role="group" aria-label="Show projects from"></div>
             <p class="showing" id="showing" aria-live="polite"></p>
           </div>
           <ul class="projects" id="projects"></ul>
           <p class="empty" id="tracker-empty">Loading projects from my tracker…</p>
-          <p class="tracker-note" id="tracker-note">This page reads from the work tracker I update every week.</p>
+          <p class="tracker-note">This page reads from the work tracker I update every week.</p>
         </div>
       </div>
     </div>
@@ -482,10 +471,17 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="contact-title">Contact</h1>
-          <p class="lede" id="contact-lede">I'm looking for a 3-month internship in PR or marketing from August 2027, and I'm open to working abroad. Email me or find me on LinkedIn.</p>
+          <p class="lede">I'm looking for a 3-month internship in PR or marketing from August 2027, ideally abroad.</p>
         </div>
       </div>
-      <div class="contact" id="contact-links"></div>
+      <div class="contact-grid">
+        <div class="contact" id="contact-links"></div>
+        <div class="pass-main contact-pass">
+          <h2 class="pass-title">Pick a reason to write</h2>
+          <p class="pass-hint">An email to me opens ready to send.</p>
+          <div class="options" id="email-options-2"></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -507,35 +503,42 @@
 // Published CSV link of the Portfolio tab in my career tracker.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSbiaZaS4Gcgo9wcakzJh4p7gDiiVwB9urkw5_4cM7d_bFg0G0b1YHRNh-RrkkMZ4xuDA1OxZnOCak8/pub?gid=7&single=true&output=csv";
 
-// The internship I'm looking for. Used in the pill, the email subject and the contact page.
-const INTERNSHIP = {
-  emailSubject: "Internship from August 2027"
-};
+// Used until the sheet loads (the sheet's "Email" setting replaces it).
+let EMAIL = "laura.thansky@gmail.com";
 
-// Colours and names for each place the projects come from.
+// The buttons visitors pick from. Each opens an email with this subject and start.
+const EMAIL_OPTIONS = [
+  { label: "I have an internship for you", subject: "An internship for you, from August 2027",
+    body: "Hi Laura,\n\nI saw your website. We might have a 3-month internship for you from August 2027:\n\n" },
+  { label: "Let's have a chat", subject: "Let's have a chat",
+    body: "Hi Laura,\n\nI saw your website and would like to chat. Are you free on:\n\n" },
+  { label: "I know someone you should meet", subject: "Someone you should meet",
+    body: "Hi Laura,\n\nI saw your website. You should talk to:\n\n" }
+];
+
 const INSTITUTIONS = {
   ECCO: { label: "ECCO", color: "var(--ecco)" },
   EK: { label: "EK", color: "var(--ek)" },
   AAU: { label: "Aalborg University", color: "var(--aau)" }
 };
 
-// Facts shown under "In short" on the landing page (read from the sheet, in this order).
-const FACT_KEYS = ["Looking for", "Working", "Studying", "Exchange", "Previously", "Languages"];
+// Facts in the strip under the hero (read from the sheet, in this order).
+const NOW_KEYS = ["Working", "Studying", "Exchange", "Languages"];
 
 /* =======================================================================
-   [JS-02 BOARD DATA]  rows on the Departures board, oldest first
-   state: "now" = where I am, "next" = the internship row
+   [JS-02 BOARD DATA]  newest at the top
+   state: "next" = the internship, "now" = where I am, "past" = before
    ======================================================================= */
 const BOARD = [
-  { when: "Early years", city: "Montevideo", note: "International preschool" },
-  { when: "2018", city: "Shanghai", note: "IB diploma" },
-  { when: "Now", city: "Copenhagen", note: "EK and ECCO", state: "now" },
+  { when: "Aug 2027", city: "Your team?", note: "3-month internship, ideally abroad", state: "next" },
   { when: "Jan 2027", city: "Honolulu", note: "Exchange semester" },
-  { when: "Aug 2027", city: "Your team?", note: "3-month internship", state: "next" }
+  { when: "Now", city: "Copenhagen", note: "EK and ECCO", state: "now" },
+  { when: "2018", city: "Shanghai", note: "IB diploma", state: "past" },
+  { when: "Early years", city: "Montevideo", note: "International preschool", state: "past" }
 ];
 
 /* =======================================================================
-   [JS-03 CV DATA]  everything in the CV tab
+   [JS-03 CV DATA]
    ======================================================================= */
 const CV = [
   {
@@ -629,9 +632,10 @@ function el(tag, attrs, text) {
 }
 const $ = id => document.getElementById(id);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mailto = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body || "")}`;
 
 /* =======================================================================
-   [JS-05 TABS]  the address decides which tab shows, so each can be linked
+   [JS-05 TABS]
    ======================================================================= */
 const TABS = ["about", "tracker", "cv", "contact"];
 function route() {
@@ -646,7 +650,25 @@ function route() {
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 
 /* =======================================================================
-   [JS-06 BOARD]  draws the Departures board; letters flip into place once
+   [JS-06 EMAIL OPTIONS]  the buttons in the boarding pass and on Contact
+   ======================================================================= */
+const ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+function renderEmailOptions() {
+  ["email-options", "email-options-2"].forEach(id => {
+    const box = $(id);
+    box.replaceChildren();
+    EMAIL_OPTIONS.forEach((o, i) => {
+      const a = el("a", { class: "btn option" + (i === 0 ? " btn-main" : ""), href: mailto(o.subject, o.body) });
+      a.append(el("span", {}, o.label));
+      a.insertAdjacentHTML("beforeend", ARROW);
+      box.append(a);
+    });
+  });
+  $("pill").href = mailto(EMAIL_OPTIONS[0].subject, EMAIL_OPTIONS[0].body);
+}
+
+/* =======================================================================
+   [JS-07 BOARD]  letters flip once; the top row (the internship) lands last
    ======================================================================= */
 const FLIP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ?";
 function renderBoard() {
@@ -655,22 +677,25 @@ function renderBoard() {
   BOARD.forEach((row, i) => {
     const tr = el("tr", row.state ? { class: row.state } : {});
     tr.append(el("td", { class: "b-when" }, row.when));
-    const city = el("td", { class: "b-city" });
-    city.setAttribute("aria-label", row.city);
+    const city = el("td", { class: "b-city", "aria-label": row.city });
     [...row.city.toUpperCase()].forEach(ch => {
-      const span = el("span", { class: "flip-char", "aria-hidden": "true" }, ch === " " ? " " : ch);
-      span.dataset.final = ch === " " ? " " : ch;
+      const final = ch === " " ? " " : ch;
+      const span = el("span", { class: "flip-char", "aria-hidden": "true" }, final);
+      span.dataset.final = final;
       city.append(span);
-      flips.push({ span, row: i });
+      flips.push({ span, rank: BOARD.length - 1 - i });   // bottom row lands first
     });
     tr.append(city, el("td", { class: "b-note" }, row.note));
     body.append(tr);
   });
+  // a small clock in Copenhagen time, like a real board
+  const clock = () => { $("board-clock").textContent = "CPH " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Copenhagen" }); };
+  clock(); setInterval(clock, 30000);
+
   if (reducedMotion) return;
-  // Each row starts a little after the one above it; the internship row lands last.
-  flips.forEach(({ span, row }, n) => {
+  flips.forEach(({ span, rank }, n) => {
     if (span.dataset.final === " ") return;
-    let ticks = 6 + row * 4 + (n % 5);
+    let ticks = 5 + rank * 5 + (n % 4);
     const timer = setInterval(() => {
       if (ticks-- <= 0) { span.textContent = span.dataset.final; clearInterval(timer); return; }
       span.textContent = FLIP_CHARS[Math.floor(Math.random() * FLIP_CHARS.length)];
@@ -679,7 +704,7 @@ function renderBoard() {
 }
 
 /* =======================================================================
-   [JS-07 CV]  draws the CV dropdowns from CV DATA
+   [JS-08 CV]
    ======================================================================= */
 function renderCV() {
   const wrap = $("cv-list");
@@ -690,7 +715,6 @@ function renderCV() {
     text.append(el("span", { class: "cv-title" }, section.title), el("span", { class: "cv-preview" }, section.preview));
     summary.append(text, el("span", { class: "cv-toggle", "aria-hidden": "true" }));
     const body = el("div", { class: "cv-body" });
-
     if (section.entries) {
       const ul = el("ul", { class: "entries" });
       section.entries.forEach(e => {
@@ -699,13 +723,8 @@ function renderCV() {
         const main = el("div");
         main.append(el("span", { class: "entry-title" }, e.title));
         if (e.where) main.append(el("span", { class: "entry-where" }, e.where));
-        if (e.points) {
-          const pts = el("ul");
-          e.points.forEach(p => pts.append(el("li", {}, p)));
-          main.append(pts);
-        }
-        li.append(main);
-        ul.append(li);
+        if (e.points) { const pts = el("ul"); e.points.forEach(p => pts.append(el("li", {}, p))); main.append(pts); }
+        li.append(main); ul.append(li);
       });
       body.append(ul);
     }
@@ -716,8 +735,7 @@ function renderCV() {
         block.append(el("span", { class: "chip-label" }, g.label));
         const chips = el("ul", { class: "chips" });
         g.items.forEach(i => chips.append(el("li", {}, i)));
-        block.append(chips);
-        groups.append(block);
+        block.append(chips); groups.append(block);
       });
       body.append(groups);
     }
@@ -727,8 +745,7 @@ function renderCV() {
 }
 
 /* =======================================================================
-   [JS-08 SHEET]  reads the published Portfolio tab
-   Columns: A-J projects, L-M skills, P-Q settings
+   [JS-09 SHEET]  Columns: A-J projects, L-M skills, P-Q settings
    ======================================================================= */
 function parseCSV(text) {
   const rows = []; let row = []; let field = ""; let quoted = false;
@@ -746,7 +763,6 @@ function parseCSV(text) {
   if (field !== "" || row.length) { row.push(field); rows.push(row); }
   return rows;
 }
-
 function readData(rows) {
   const body = rows.slice(1);
   const projects = body.filter(r => (r[1] || "").trim()).map(r => ({
@@ -761,43 +777,67 @@ function readData(rows) {
 }
 
 /* =======================================================================
-   [JS-09 ABOUT]  fills the landing page from the sheet's settings
+   [JS-10 ABOUT]  landing page facts and the Contact tab
    ======================================================================= */
 function renderAbout(s) {
   if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; document.title = s["Name"]; }
   if (s["Headline"]) $("headline").textContent = s["Headline"];
   if (s["About"]) $("about-text").textContent = s["About"];
-  const facts = $("facts");
-  facts.replaceChildren();
-  FACT_KEYS.forEach(k => { if (s[k]) facts.append(el("dt", {}, k), el("dd", {}, s[k])); });
+  const strip = $("now-strip");
+  strip.replaceChildren();
+  NOW_KEYS.forEach(k => {
+    if (!s[k]) return;
+    const d = el("div");
+    d.append(el("dt", {}, k), el("dd", {}, s[k]));
+    strip.append(d);
+  });
+}
+function renderContact(s) {
+  if (s["Email"]) EMAIL = s["Email"];
+  const links = $("contact-links");
+  links.replaceChildren();
+  links.append(el("a", { href: `mailto:${EMAIL}` }, EMAIL));
+  if (s["LinkedIn"]) links.append(el("a", { href: s["LinkedIn"], rel: "me" }, "LinkedIn"));
+  links.append(el("a", { href: "https://github.com/laurathansky", rel: "me" }, "GitHub"));
+  renderEmailOptions();
 }
 
 /* =======================================================================
-   [JS-10 TRACKER]  skills list on the left, project cards on the right
+   [JS-11 TRACKER]
    Clicking a skill (or a skill tag on a card) shows only projects that used it.
    ======================================================================= */
 const state = { skill: null, inst: "All", projects: [], skillRows: [] };
 
+function marksFor(n) {
+  const marks = el("span", { class: "marks", "aria-hidden": "true" });
+  for (let i = 0; i < n; i++) marks.append(el("span", { class: "mark" }));
+  marks.append(el("span", { class: "skill-count" }, String(n)));
+  return marks;
+}
+
 function renderSkills(skills, projects) {
   state.skillRows = skills.map(skill => ({
-    skill,
-    uses: projects.filter(p => p.skills.some(s => s.toLowerCase() === skill.toLowerCase()))
+    skill, uses: projects.filter(p => p.skills.some(s => s.toLowerCase() === skill.toLowerCase()))
   })).filter(r => r.uses.length).sort((a, b) => b.uses.length - a.uses.length);
 
   const list = $("skills");
   list.replaceChildren();
   state.skillRows.forEach(({ skill, uses }) => {
-    const btn = el("button", { class: "skill-btn", type: "button", "aria-pressed": "false", "data-skill": skill });
-    btn.append(el("span", { class: "skill-name" }, skill));
-    const marks = el("span", { class: "marks", "aria-hidden": "true" });
-    uses.forEach(() => marks.append(el("span", { class: "mark" })));
-    marks.append(el("span", { class: "skill-count" }, String(uses.length)));
-    btn.append(marks);
-    btn.setAttribute("aria-label", `${skill}, ${uses.length} ${uses.length === 1 ? "project" : "projects"}`);
+    const btn = el("button", { class: "skill-btn", type: "button", "aria-pressed": "false", "data-skill": skill,
+      "aria-label": `${skill}, ${uses.length} ${uses.length === 1 ? "project" : "projects"}` });
+    btn.append(el("span", { class: "skill-name" }, skill), marksFor(uses.length));
     btn.addEventListener("click", () => pickSkill(state.skill === skill ? null : skill));
-    const li = el("li");
-    li.append(btn);
-    list.append(li);
+    const li = el("li"); li.append(btn); list.append(li);
+  });
+
+  // Landing page preview: top skills, each opens the tracker filtered to it
+  const preview = $("skill-preview");
+  preview.replaceChildren();
+  state.skillRows.slice(0, 5).forEach(({ skill, uses }) => {
+    const a = el("a", { href: "#tracker" });
+    a.append(el("span", { class: "skill-name" }, skill), marksFor(uses.length));
+    a.addEventListener("click", () => setTimeout(() => pickSkill(skill), 0));
+    const li = el("li"); li.append(a); preview.append(li);
   });
 }
 
@@ -829,11 +869,10 @@ function renderProjectList() {
   list.replaceChildren();
   const shown = state.projects.filter(p =>
     (state.inst === "All" || p.inst === state.inst) &&
-    (!state.skill || p.skills.some(s => s.toLowerCase() === state.skill.toLowerCase()))
-  );
+    (!state.skill || p.skills.some(s => s.toLowerCase() === state.skill.toLowerCase())));
 
   shown.forEach(p => {
-    const info = INSTITUTIONS[p.inst] || { label: p.inst, color: "var(--ink)" };
+    const info = INSTITUTIONS[p.inst] || { label: p.inst, color: "var(--plum)" };
     const li = el("li", { class: "project" });
     li.style.setProperty("--inst", info.color);
     const meta = el("p", { class: "meta" });
@@ -847,7 +886,7 @@ function renderProjectList() {
     if (p.skills.length) {
       const tags = el("ul", { class: "tags", "aria-label": "Skills used" });
       p.skills.forEach(s => {
-        const on = state.skill && s.toLowerCase() === state.skill.toLowerCase();
+        const on = !!state.skill && s.toLowerCase() === state.skill.toLowerCase();
         const t = el("button", { class: "tag" + (on ? " on" : ""), type: "button" }, s);
         t.addEventListener("click", () => { pickSkill(on ? null : s); $("tracker-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
         const item = el("li"); item.append(t); tags.append(item);
@@ -857,7 +896,6 @@ function renderProjectList() {
     list.append(li);
   });
 
-  // "Showing" line, with a way back to everything
   const showing = $("showing");
   showing.replaceChildren();
   const count = `${shown.length} of ${state.projects.length} projects`;
@@ -866,35 +904,11 @@ function renderProjectList() {
     const clear = el("button", { class: "clear", type: "button" }, "Show all");
     clear.addEventListener("click", () => pickSkill(null));
     showing.append(clear);
-  } else {
-    showing.textContent = count;
-  }
+  } else showing.textContent = count;
+
   const empty = $("tracker-empty");
   empty.hidden = shown.length > 0;
   if (!shown.length && state.projects.length) empty.textContent = "No projects match these filters. Pick another skill or place.";
-}
-
-/* =======================================================================
-   [JS-11 CONTACT]  email and LinkedIn, also used by the landing buttons
-   ======================================================================= */
-function renderContact(s) {
-  const links = $("contact-links");
-  links.replaceChildren();
-  const mail = s["Email"] ? `mailto:${s["Email"]}?subject=${encodeURIComponent(INTERNSHIP.emailSubject)}` : "";
-  if (mail) {
-    links.append(el("a", { href: mail }, s["Email"]));
-    $("email-btn").href = mail;
-    $("pill").href = mail;
-  }
-  if (s["LinkedIn"]) {
-    links.append(el("a", { href: s["LinkedIn"], rel: "me" }, "LinkedIn"));
-    const side = $("side-links");
-    side.append(el("a", { href: s["LinkedIn"], rel: "me" }, "LinkedIn"));
-  }
-  if (s["Instagram"]) {
-    const handle = s["Instagram"].replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/^@/, "").replace(/\/$/, "");
-    links.append(el("a", { href: "https://www.instagram.com/" + handle + "/", rel: "me" }, "Instagram"));
-  }
 }
 
 /* =======================================================================
@@ -903,6 +917,7 @@ function renderContact(s) {
 route();
 renderBoard();
 renderCV();
+renderEmailOptions();
 
 async function load() {
   try {
