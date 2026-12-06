@@ -241,6 +241,7 @@
     font-family: "Caveat", cursive; font-weight: 700; font-size: clamp(1.3rem, min(1.7vw, 2.9vh), 1.6rem); line-height: 1;
     color: var(--berry); transform: rotate(-2.5deg); transform-origin: left bottom;
   }
+  .email-note { margin: clamp(6px, 1.2vh, 10px) 0 0 4px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
   .hand-arrow { width: clamp(42px, 4vw, 56px); height: auto; margin-bottom: -10px; }
   .options { display: grid; gap: 8px; }
   .options-row { display: flex; flex-wrap: wrap; }
@@ -626,6 +627,8 @@
   .mail-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; margin: 0 40px 2px 0; }
   .mail-subject { color: var(--muted); font-size: 0.95rem; margin: 0 0 16px; }
   .mail-subject span { color: var(--plum); font-weight: 700; }
+  .mail-note { margin: -8px 0 16px; font-size: 0.92rem; font-weight: 700; color: var(--berry); }
+  .mail-note:empty { display: none; }
   .mail-address { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--blush); border: 1px solid var(--glass-edge); }
   .mail-email { font-family: var(--mono); font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; flex: 1; }
   .mail-address .btn { padding: 10px 18px; min-width: 96px; }
@@ -717,6 +720,7 @@
               </svg>
             </p>
             <div class="options options-row" id="email-options"></div>
+            <p class="email-note">I have all the details about the internship ready. Email me and I'll send them straight over.</p>
           </div>
         </div>
 
@@ -859,6 +863,7 @@
       </button>
       <h2 class="mail-title" id="mail-title">Email Laura</h2>
       <p class="mail-subject">Subject: <span id="mail-subject"></span></p>
+      <p class="mail-note" id="mail-note"></p>
       <div class="mail-address">
         <span class="mail-email" id="mail-email"></span>
         <button class="btn btn-main" id="mail-copy" type="button">Copy</button>
@@ -885,9 +890,11 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSbiaZaS4
 let EMAIL = "laura.thansky@gmail.com";
 
 // The buttons visitors pick from. Each opens an email with this subject and start.
+// note (optional) is shown in the email popup under the subject.
 const EMAIL_OPTIONS = [
   { label: "I have an internship for you", subject: "An internship for you, from August 2027",
-    body: "Hi Laura,\n\nI saw your website. We might have a 3-month internship for you from August 2027:\n\n" },
+    body: "Hi Laura,\n\nI saw your website. We might have a 3-month internship for you from August 2027. Could you send me the details about your internship?\n\n",
+    note: "I'll reply with all the details about the internship." },
   { label: "Let's have a chat", subject: "Let's have a chat",
     body: "Hi Laura,\n\nI saw your website and would like to chat. Are you free on:\n\n" },
   { label: "I know someone you should meet", subject: "Someone you should meet",
@@ -1044,6 +1051,7 @@ function openMail(option) {
   const { subject, body } = option;
   const to = encodeURIComponent(EMAIL), su = encodeURIComponent(subject), bo = encodeURIComponent(body || "");
   $("mail-subject").textContent = subject;
+  $("mail-note").textContent = option.note || "";   // e.g. the internship option promises the details
   $("mail-email").textContent = EMAIL;
   $("mail-status").textContent = "";
   $("mail-copy").textContent = "Copy";
