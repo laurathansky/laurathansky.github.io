@@ -370,18 +370,18 @@
     padding: calc(50px * var(--t, 1)) calc(18px * var(--t, 1)) calc(20px * var(--t, 1));
     border-radius: calc(22px * var(--t, 1)); color: var(--ink); text-align: center;
     display: flex; flex-direction: column; justify-content: center;
-    border: 1px solid var(--glass-edge);
+    border: 1px solid rgba(255,255,255,.42);
     background:
-      linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.08)),   /* light from above */
-      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.08) 13px 14px, rgba(0,0,0,.04) 14px 15px), /* faint grooves */
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 36%, rgba(0,0,0,0) 62%, rgba(0,0,0,.1)),   /* light from above */
+      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.05) 13px 14px, rgba(0,0,0,.05) 14px 15px), /* faint grooves */
       var(--tint);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 18px 22px -14px rgba(90,20,55,.45);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 18px 22px -14px rgba(90,20,55,.45);
     transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
   .bag::after {                            /* soft light under the cursor, like the other glass panels */
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(260px circle at var(--mx, 20%) var(--my, -30%), rgba(255,255,255,.4), transparent 60%);
+    background: radial-gradient(240px circle at var(--mx, 20%) var(--my, -30%), rgba(255,255,255,.2), transparent 60%);
   }
   .bag-handle {                            /* slim bar on two small mounts */
     position: absolute; left: 50%; top: calc(-10px * var(--t, 1)); width: max(46px, 30%); height: calc(10px * var(--t, 1)); transform: translateX(-50%);
@@ -396,9 +396,9 @@
   /* three tints in a fixed rhythm: plum, dusty rose, clear rose.
      --ink = printed text, --hardware = handle and feet, --leather / --leather-ink = the small tag */
   .bag:nth-child(3n+1) { --tint: rgba(91,42,69,.9);    --ink: #fbeef3; --ink-soft: rgba(251,238,243,.75); --hardware: #3b1a2c; --leather: #e9b9c8; --leather-ink: #2a1020; }
-  .bag:nth-child(3n+2) { --tint: rgba(196,135,159,.62); --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
-  .bag:nth-child(3n)   { --tint: rgba(250,225,235,.5);  --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
-  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 28px 26px -16px rgba(90,20,55,.5); }
+  .bag:nth-child(3n+2) { --tint: rgba(186,118,146,.82); --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
+  .bag:nth-child(3n)   { --tint: rgba(226,160,186,.86); --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
+  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 28px 26px -16px rgba(90,20,55,.5); }
 
   /* the small leather tag: hangs from the middle of the handle on a short cord, swings on hover */
   .bag-tag {
