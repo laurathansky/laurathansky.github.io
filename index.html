@@ -313,17 +313,20 @@
   .clear { font: inherit; font-weight: 800; font-size: 0.93rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--berry); }
 
   /* two columns that fill top to bottom, so cards keep their own height */
+  .group + .group { margin-top: 28px; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; padding-left: 14px; border-left: 4px solid var(--inst, var(--plum)); }
+  .group-title { font-size: 1.25rem; font-weight: 900; color: var(--inst, var(--plum)); }
+  .group-about { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+  .group-count { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
   .projects { list-style: none; margin: 0; padding: 0; columns: 2 330px; column-gap: 16px; }
   .project { break-inside: avoid; margin: 0 0 16px; padding: 22px 22px 20px; }
-  /* a short colour tab at the top shows where the project is from */
-  .project::before { content: ""; position: absolute; top: 0; left: 32px; width: 44px; height: 5px; border-radius: 0 0 6px 6px; background: var(--inst, var(--plum)); }
   .meta { font-size: 0.88rem; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
-  .meta .inst { color: var(--inst, var(--plum)); font-weight: 900; margin-right: 8px; }
-  .project h3 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 12px; }
-  .project dl { margin: 0 0 12px; }
-  .project dt { font-size: 0.82rem; font-weight: 800; color: var(--berry); }
-  .project dd { margin: 0 0 8px; }
-  .project dd.result { background: rgba(233,185,200,.45); border: 1px solid rgba(255,255,255,.7); padding: 8px 12px; border-radius: 12px; font-weight: 700; }
+  .project h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 8px; }
+  .project .brief { color: var(--muted); font-size: 0.92rem; margin: 0 0 6px; }
+  .project .did { margin: 0 0 12px; }
+  .project .result { background: rgba(233,185,200,.45); border: 1px solid rgba(255,255,255,.7); padding: 8px 12px; border-radius: 12px; font-weight: 700; margin: -4px 0 12px; }
+  .project-link { padding: 8px 14px; font-size: 0.9rem; margin: 0 0 12px; }
+  .project-link .arrow { width: 14px; height: 14px; }
   .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
   .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(155,44,88,.45); color: var(--berry); background: rgba(255,255,255,.55); cursor: pointer; }
   .tag:hover, .tag.on { background: var(--berry); color: var(--paper); }
@@ -600,10 +603,9 @@
         <div>
           <div class="project-bar">
             <h2 class="panel-title" id="projects-title">Projects</h2>
-            <div class="filters" id="filters" role="group" aria-label="Show projects from"></div>
             <p class="showing" id="showing" aria-live="polite"></p>
           </div>
-          <ul class="projects" id="projects"></ul>
+          <div id="projects"></div>
           <p class="empty" id="tracker-empty">Loading projects from my tracker…</p>
           <p class="tracker-note">This page reads from the work tracker I update every week.</p>
         </div>
@@ -680,10 +682,11 @@ const EMAIL_OPTIONS = [
     body: "Hi Laura,\n\nI saw your website. You should talk to:\n\n" }
 ];
 
+// Projects are grouped by place, in this order. "about" is the line under each group heading.
 const INSTITUTIONS = {
-  ECCO: { label: "ECCO", color: "var(--ecco)" },
-  EK: { label: "EK", color: "var(--ek)" },
-  AAU: { label: "Aalborg University", color: "var(--aau)" }
+  ECCO: { label: "ECCO", about: "Student Assistant, PR & Communications", color: "var(--ecco)" },
+  EK: { label: "EK", about: "Marketing economics, school projects", color: "var(--ek)" },
+  AAU: { label: "Aalborg University", about: "Medialogy, school projects", color: "var(--aau)" }
 };
 
 // Facts in the strip under the hero (read from the sheet, in this order).
@@ -926,7 +929,7 @@ function readData(rows) {
   const body = rows.slice(1);
   const projects = body.filter(r => (r[1] || "").trim()).map(r => ({
     inst: r[0].trim(), name: r[1].trim(), type: r[2], status: r[3], when: r[4],
-    goal: r[5], did: r[6], result: r[7],
+    goal: r[5], did: r[6], result: r[7], link: (r[10] || "").trim(),
     skills: (r[8] || "").split(",").map(s => s.trim()).filter(Boolean)
   }));
   const skills = body.map(r => (r[11] || "").trim()).filter(Boolean);
@@ -1006,68 +1009,80 @@ function pickSkill(skill) {
   renderProjectList();
 }
 
-function renderFilters(projects) {
-  const filters = $("filters");
-  filters.replaceChildren();
-  const present = [...new Set(projects.map(p => p.inst))];
-  if (present.length < 2) return;
-  ["All", ...present].forEach(inst => {
-    const label = inst === "All" ? "All places" : (INSTITUTIONS[inst] || { label: inst }).label;
-    const b = el("button", { class: "filter", type: "button", "data-inst": inst, "aria-pressed": String(inst === state.inst) }, label);
-    b.addEventListener("click", () => {
-      state.inst = inst;
-      filters.querySelectorAll(".filter").forEach(f => f.setAttribute("aria-pressed", String(f.dataset.inst === inst)));
-      renderProjectList();
+// Sort key from the "When" text: "Oct 2026", "2026", "2024 to 2025". Active projects come first, no date last.
+const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function dateKey(p) {
+  if ((p.status || "").toLowerCase() === "active") return 99999;
+  const w = (p.when || "").toLowerCase();
+  const m = w.match(/([a-z]{3})[a-z]* (\d{4})/);
+  if (m) return Number(m[2]) * 12 + MONTHS.indexOf(m[1]);
+  const years = w.match(/\d{4}/g);
+  if (years) return Number(years[years.length - 1]) * 12 + 11;
+  return -1;
+}
+
+function projectCard(p) {
+  const info = INSTITUTIONS[p.inst] || { label: p.inst, color: "var(--plum)" };
+  const li = el("li", { class: "project" });
+  li.style.setProperty("--inst", info.color);
+  li.append(el("p", { class: "meta" }, [p.when, p.type].filter(Boolean).join(", ")));
+  li.append(el("h3", {}, p.name));
+  if (p.goal) li.append(el("p", { class: "brief" }, p.goal));
+  if (p.did) li.append(el("p", { class: "did" }, p.did));
+  if (p.result) li.append(el("p", { class: "result" }, p.result));
+  if (p.link) {
+    const a = el("a", { class: "btn project-link", href: p.link, target: "_blank", rel: "noopener" });
+    a.append(el("span", {}, "See the website"));
+    a.insertAdjacentHTML("beforeend", ARROW);
+    li.append(a);
+  }
+  if (p.skills.length) {
+    const tags = el("ul", { class: "tags", "aria-label": "Skills used" });
+    p.skills.forEach(sk => {
+      const on = !!state.skill && sk.toLowerCase() === state.skill.toLowerCase();
+      const t = el("button", { class: "tag" + (on ? " on" : ""), type: "button" }, sk);
+      t.addEventListener("click", () => { pickSkill(on ? null : sk); $("tracker-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
+      const item = el("li"); item.append(t); tags.append(item);
     });
-    filters.append(b);
-  });
+    li.append(tags);
+  }
+  return li;
 }
 
 function renderProjectList() {
-  const list = $("projects");
-  list.replaceChildren();
-  const shown = state.projects.filter(p =>
-    (state.inst === "All" || p.inst === state.inst) &&
-    (!state.skill || p.skills.some(s => s.toLowerCase() === state.skill.toLowerCase())));
+  const wrap = $("projects");
+  wrap.replaceChildren();
+  const shown = state.projects.filter(p => !state.skill || p.skills.some(sk => sk.toLowerCase() === state.skill.toLowerCase()));
 
-  shown.forEach(p => {
-    const info = INSTITUTIONS[p.inst] || { label: p.inst, color: "var(--plum)" };
-    const li = el("li", { class: "project" });
-    li.style.setProperty("--inst", info.color);
-    const meta = el("p", { class: "meta" });
-    meta.append(el("span", { class: "inst" }, info.label), document.createTextNode([p.when, p.type].filter(Boolean).join(", ")));
-    li.append(meta, el("h3", {}, p.name));
-    const dl = el("dl");
-    [["The brief", p.goal, ""], ["What I did", p.did, ""], ["Result", p.result, "result"]].forEach(([label, value, cls]) => {
-      if (value) dl.append(el("dt", {}, label), el("dd", cls ? { class: cls } : {}, value));
-    });
-    li.append(dl);
-    if (p.skills.length) {
-      const tags = el("ul", { class: "tags", "aria-label": "Skills used" });
-      p.skills.forEach(s => {
-        const on = !!state.skill && s.toLowerCase() === state.skill.toLowerCase();
-        const t = el("button", { class: "tag" + (on ? " on" : ""), type: "button" }, s);
-        t.addEventListener("click", () => { pickSkill(on ? null : s); $("tracker-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
-        const item = el("li"); item.append(t); tags.append(item);
-      });
-      li.append(tags);
-    }
-    list.append(li);
+  // one group per place, newest first inside each group
+  const order = [...Object.keys(INSTITUTIONS), ...new Set(shown.map(p => p.inst).filter(i => !INSTITUTIONS[i]))];
+  order.forEach(inst => {
+    const items = shown.filter(p => p.inst === inst).sort((a, b) => dateKey(b) - dateKey(a));
+    if (!items.length) return;
+    const info = INSTITUTIONS[inst] || { label: inst, about: "", color: "var(--plum)" };
+    const group = el("section", { class: "group" });
+    group.style.setProperty("--inst", info.color);
+    const head = el("div", { class: "group-head" });
+    head.append(el("h3", { class: "group-title" }, info.label));
+    if (info.about) head.append(el("span", { class: "group-about" }, info.about));
+    head.append(el("span", { class: "group-count" }, `${items.length} ${items.length === 1 ? "project" : "projects"}`));
+    const list = el("ul", { class: "projects" });
+    items.forEach(p => list.append(projectCard(p)));
+    group.append(head, list);
+    wrap.append(group);
   });
 
   const showing = $("showing");
   showing.replaceChildren();
-  const count = `${shown.length} of ${state.projects.length} projects`;
   if (state.skill) {
-    showing.append(document.createTextNode(`${count} that used ${state.skill}. `));
+    showing.append(document.createTextNode(`${shown.length} of ${state.projects.length} projects used ${state.skill}. `));
     const clear = el("button", { class: "clear", type: "button" }, "Show all");
     clear.addEventListener("click", () => pickSkill(null));
     showing.append(clear);
-  } else showing.textContent = count;
+  } else showing.textContent = `${state.projects.length} projects`;
 
   const empty = $("tracker-empty");
   empty.hidden = shown.length > 0;
-  if (!shown.length && state.projects.length) empty.textContent = "No projects match these filters. Pick another skill or place.";
 }
 
 /* =======================================================================
@@ -1087,7 +1102,6 @@ async function load() {
     renderContact(settings);
     state.projects = projects;
     renderSkills(skills, projects);
-    renderFilters(projects);
     renderProjectList();
   } catch (err) {
     $("tracker-empty").textContent = "Projects could not load right now. Refresh the page to try again.";
