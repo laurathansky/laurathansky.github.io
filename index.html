@@ -46,7 +46,7 @@
   [JS-11 TRACKER]        skills list, project groups and cards
   [JS-12 START]          runs everything
   [JS-14 BAGGAGE]        mouse position picks the suitcase; reveal on scroll
-  [JS-13 GLASS LIGHT]    the soft light on glass that follows the cursor
+  [JS-13 GLASS LIGHT]    the soft light on glass (and the suitcases) that follows the cursor
   [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
   [JS-16 TEAR-OFF STUB]  pull (or click) the stub off the pass to open the email popup
   [JS-17 CARD HINTS]     hovering a card on Home lights up its tab in the nav bar
@@ -353,72 +353,75 @@
   .baggage-window::-webkit-scrollbar { display: none; }
   .carousel { display: flex; align-items: flex-end; width: max-content; margin: 0; padding: 0 3vw 4px; }   /* room for the feet */   /* bags of different heights stand on the belt */
 
-  /* one hard-shell suitcase, quiet and premium:
-       shell   soft light from above, fine vertical grooves, rounded corners (.bag)
+  /* one hard-shell suitcase in tinted liquid glass (same blur, edge and cursor light as .glass):
+       shell   tinted glass, soft light from above, faint vertical grooves (.bag); ::after = light that follows the cursor ([JS-13])
        handle  a slim bar on two small mounts (.bag-handle)
-       feet    two small nubs in a darker shade (.bag-feet)
-       tag     a small leather tag tied to the top edge, lined up with the text; it holds the label (dt.bag-tag)
-       text    printed straight on the shell, like a monogram (dd.bag-text)
+       feet    two small nubs (.bag-feet)
+       tag     a small leather tag hanging from the middle of the handle on a short cord (dt.bag-tag)
+       text    printed on the shell, centred under the tag (dd.bag-text)
      sizes: --w width, --h min height, --t scales radius, padding, handle and text together */
-  .bag-lg  { --w: 340px; --h: 150px; --t: 1; }
-  .bag-md  { --w: 280px; --h: 134px; --t: .96; }
-  .bag-sm  { --w: 228px; --h: 120px; --t: .92; }
-  .bag-xs  { --w: 184px; --h: 108px; --t: .88; }
-  .bag-xxs { --w: 152px; --h: 104px; --t: .84; }
+  .bag-lg  { --w: 340px; --h: 156px; --t: 1; }
+  .bag-md  { --w: 280px; --h: 140px; --t: .96; }
+  .bag-sm  { --w: 228px; --h: 126px; --t: .92; }
+  .bag-xs  { --w: 184px; --h: 116px; --t: .88; }
+  .bag-xxs { --w: 152px; --h: 112px; --t: .84; }
   .bag {
-    position: relative; flex: none; width: var(--w, 280px); min-height: var(--h, 134px); margin: 0 30px 0 0;
-    padding: calc(46px * var(--t, 1)) calc(22px * var(--t, 1)) calc(20px * var(--t, 1));
-    border-radius: calc(22px * var(--t, 1)); color: var(--ink);
+    position: relative; isolation: isolate; flex: none; width: var(--w, 280px); min-height: var(--h, 140px); margin: 0 30px 0 0;
+    padding: calc(50px * var(--t, 1)) calc(18px * var(--t, 1)) calc(20px * var(--t, 1));
+    border-radius: calc(22px * var(--t, 1)); color: var(--ink); text-align: center;
     display: flex; flex-direction: column; justify-content: center;
+    border: 1px solid var(--glass-edge);
     background:
-      linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 34%, rgba(0,0,0,0) 66%, rgba(0,0,0,.16)),   /* light from above */
-      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.07) 13px 14px, rgba(0,0,0,.06) 14px 15px), /* fine grooves */
-      var(--bag);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255,255,255,.4),         /* top edge catches the light */
-      inset 0 -2px 3px rgba(0,0,0,.12),             /* bottom edge turns away */
-      0 18px 20px -14px rgba(42,16,32,.55);         /* shadow on the belt */
+      linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.08)),   /* light from above */
+      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.08) 13px 14px, rgba(0,0,0,.04) 14px 15px), /* faint grooves */
+      var(--tint);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 18px 22px -14px rgba(90,20,55,.45);
     transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
+  .bag::after {                            /* soft light under the cursor, like the other glass panels */
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 20%) var(--my, -30%), rgba(255,255,255,.4), transparent 60%);
+  }
   .bag-handle {                            /* slim bar on two small mounts */
-    position: absolute; left: 50%; top: calc(-9px * var(--t, 1)); width: max(46px, 30%); height: calc(9px * var(--t, 1)); transform: translateX(-50%);
-    border: calc(3.5px * var(--t, 1)) solid var(--hardware); border-bottom: 0; border-radius: 8px 8px 0 0;
+    position: absolute; left: 50%; top: calc(-10px * var(--t, 1)); width: max(46px, 30%); height: calc(10px * var(--t, 1)); transform: translateX(-50%);
+    border: calc(3.5px * var(--t, 1)) solid var(--hardware); border-bottom: 0; border-radius: 9px 9px 0 0;
   }
   .bag-feet {                              /* two small nubs */
-    position: absolute; left: 14%; right: 14%; bottom: -4px; height: 4px;
+    position: absolute; left: 14%; right: 14%; bottom: -5px; height: 4px;
     background: linear-gradient(var(--hardware), var(--hardware)) left / calc(18px * var(--t, 1)) 100% no-repeat,
                 linear-gradient(var(--hardware), var(--hardware)) right / calc(18px * var(--t, 1)) 100% no-repeat;
     border-radius: 0 0 3px 3px;
   }
-  /* three colours in a fixed rhythm: plum, dusty rose, light rose.
+  /* three tints in a fixed rhythm: plum, dusty rose, clear rose.
      --ink = printed text, --hardware = handle and feet, --leather / --leather-ink = the small tag */
-  .bag:nth-child(3n+1) { --bag: #5b2a45; --ink: #fbeef3; --ink-soft: rgba(251,238,243,.72); --hardware: #3b1a2c; --leather: #e9b9c8; --leather-ink: #2a1020; }
-  .bag:nth-child(3n+2) { --bag: #c4879f; --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
-  .bag:nth-child(3n)   { --bag: #ebc4d2; --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
-  .bag:nth-child(3n):not(.active) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.08), inset 0 0 0 1px rgba(155,44,88,.14), 0 18px 20px -14px rgba(42,16,32,.5); }
-  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -2px 3px rgba(0,0,0,.12), 0 28px 24px -16px rgba(42,16,32,.55); }
+  .bag:nth-child(3n+1) { --tint: rgba(91,42,69,.9);    --ink: #fbeef3; --ink-soft: rgba(251,238,243,.75); --hardware: #3b1a2c; --leather: #e9b9c8; --leather-ink: #2a1020; }
+  .bag:nth-child(3n+2) { --tint: rgba(196,135,159,.62); --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
+  .bag:nth-child(3n)   { --tint: rgba(250,225,235,.5);  --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
+  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 28px 26px -16px rgba(90,20,55,.5); }
 
-  /* the small leather tag: tied to the top edge on a short cord, lined up with the text; swings on hover */
+  /* the small leather tag: hangs from the middle of the handle on a short cord, swings on hover */
   .bag-tag {
-    position: absolute; left: calc(18px * var(--t, 1)); top: calc(10px * var(--t, 1)); z-index: 1;
-    padding: calc(5px * var(--t, 1)) calc(10px * var(--t, 1)) calc(5px * var(--t, 1)) calc(18px * var(--t, 1));
-    border-radius: 3px 5px 5px 3px; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.1)), var(--leather);
+    position: absolute; left: 50%; top: calc(12px * var(--t, 1)); z-index: 1; translate: -50% 0;
+    padding: calc(11px * var(--t, 1)) calc(11px * var(--t, 1)) calc(5px * var(--t, 1));
+    border-radius: 5px; background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.1)), var(--leather);
     color: var(--leather-ink); font-size: max(0.6rem, calc(0.64rem * var(--t, 1))); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
     box-shadow: 0 3px 5px -2px rgba(42,16,32,.4), inset 0 1px 0 rgba(255,255,255,.25);
-    rotate: -3deg; transform-origin: calc(9px * var(--t, 1)) calc(-10px * var(--t, 1));
+    rotate: -2.5deg; transform-origin: 50% calc(-12px * var(--t, 1) - 8px);
   }
   .bag:nth-child(even) .bag-tag { rotate: 2deg; }
-  .bag-tag::before {                       /* eyelet */
-    content: ""; position: absolute; left: calc(7px * var(--t, 1)); top: 50%; width: 5px; height: 5px; transform: translateY(-50%);
-    border-radius: 50%; background: var(--bag); box-shadow: 0 0 0 1.5px rgba(255,255,255,.55);
+  .bag-tag::before {                       /* eyelet at the top of the tag */
+    content: ""; position: absolute; left: 50%; top: calc(5px * var(--t, 1)); width: 5px; height: 5px; transform: translateX(-50%);
+    border-radius: 50%; background: rgba(42,16,32,.35); box-shadow: 0 0 0 1.5px rgba(255,255,255,.6);
   }
   .bag-tag::after {                        /* short cord up to the handle */
-    content: ""; position: absolute; left: calc(9px * var(--t, 1)); bottom: 50%; width: 1.5px; height: calc(10px * var(--t, 1) + 11px);
+    content: ""; position: absolute; left: 50%; margin-left: -0.75px; width: 1.5px;
+    top: calc(-12px * var(--t, 1) - 8px); height: calc(12px * var(--t, 1) + 8px + 7px * var(--t, 1));
     background: var(--hardware);
   }
 
   /* the text, printed on the shell */
-  .bag-text { margin: 0; font-weight: 700; font-size: calc(0.95rem * var(--t, 1)); line-height: 1.28; letter-spacing: -0.005em; text-wrap: balance; }
+  .bag-text { position: relative; margin: 0; font-weight: 700; font-size: calc(0.95rem * var(--t, 1)); line-height: 1.28; letter-spacing: -0.005em; text-wrap: balance; }
   .bag-text small { display: block; margin-top: 3px; font-size: 0.82em; font-weight: 600; color: var(--ink-soft); }   /* second line */
 
   .belt {
@@ -1534,7 +1537,7 @@ document.querySelectorAll(".reveal").forEach(n => revealObserver.observe(n));
    [JS-13 GLASS LIGHT]  moves the soft light on the glass under the cursor
    ======================================================================= */
 document.addEventListener("pointermove", e => {
-  const panel = e.target.closest && e.target.closest(".glass, .project");
+  const panel = e.target.closest && e.target.closest(".glass, .project, .bag");
   if (!panel) return;
   const r = panel.getBoundingClientRect();
   panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
