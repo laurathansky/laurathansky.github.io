@@ -18,7 +18,7 @@
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
   [CSS-06 BOARD]         the airport departure board (split-flap tiles)
-  [CSS-07 LANDING MORE]  "My baggage": my facts as suitcases you browse with the mouse, about
+  [CSS-07 LANDING MORE]  "Baggage claim": my facts as suitcases you browse with the mouse, about
   [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
@@ -138,7 +138,7 @@
      [CSS-04 HERO]
      ===================================================================== */
   /* The hero fills exactly one screen: text and ticket on the left, board on the right,
-     both columns start and end on the same lines. A small cue at the bottom points to My baggage. */
+     both columns start and end on the same lines. A small cue at the bottom points to Baggage claim. */
   .hero {
     display: flex; flex-direction: column;
     min-height: calc(100svh - var(--header-h) - 24px); padding: clamp(10px, 2.4vh, 32px) 0 6px;
@@ -303,7 +303,7 @@
   .board-foot { margin-top: auto; padding-top: 8px; font-size: 0.85rem; color: rgba(255,255,255,.65); }
 
   /* =====================================================================
-     [CSS-07 LANDING MORE]  "My baggage": one hard-shell suitcase per fact.
+     [CSS-07 LANDING MORE]  "Baggage claim": one hard-shell suitcase per fact.
      The row is wider than the screen; where the mouse is across the band
      decides which suitcase is in front ([JS-14]). Touch, trackpad and
      arrow keys scroll it too.
@@ -315,7 +315,6 @@
     background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
   }
   .claim-sign svg { width: 20px; height: 20px; }
-  .claim-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
 
   .baggage-window {
     overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
@@ -530,7 +529,7 @@
      [CSS-13 MOTION]
      ===================================================================== */
   @media (prefers-reduced-motion: no-preference) {
-    /* My baggage: the bags drop onto the belt one by one when it scrolls into view */
+    /* Baggage claim: the bags drop onto the belt one by one when it scrolls into view */
     .reveal .claim-head { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease; }
     .reveal .bag { opacity: 0; transform: translateY(-46px); }
     .reveal.in .claim-head { opacity: 1; transform: none; }
@@ -708,20 +707,19 @@
         </div>
 
         <a class="scroll-cue" href="#baggage" id="scroll-cue">
-          My baggage
+          Baggage claim
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </a>
       </div>
 
-      <section class="claim reveal" id="baggage" aria-labelledby="claim-title">
+      <section class="claim reveal" id="baggage" aria-label="Baggage claim">
         <div class="claim-head">
           <span class="claim-sign" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
             Baggage claim
           </span>
-          <h2 class="claim-title" id="claim-title">My baggage</h2>
         </div>
-        <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="My baggage. Move the mouse or scroll sideways to see each suitcase.">
+        <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="Baggage claim. Move the mouse or scroll sideways to see each suitcase.">
           <dl class="carousel" id="bags"></dl>
         </div>
         <div class="belt" id="belt" aria-hidden="true"></div>
@@ -876,7 +874,7 @@ const INSTITUTIONS = {
   Personal: { label: "Personal projects", about: "Built in my own time", color: "var(--berry)" }
 };
 
-// One suitcase per fact in "My baggage" (read from the sheet, in this order).
+// One suitcase per fact in "Baggage claim" (read from the sheet, in this order).
 const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "IB diploma", "Preschool", "Languages"];
 
 /* =======================================================================
@@ -889,7 +887,7 @@ const BOARD = [
   { time: "JAN 2027", city: "Honolulu", note: "Exchange semester", status: "Confirmed" },
   { time: "NOW", city: "Copenhagen", note: "EK and ECCO", status: "Current" },
   { time: "2018", city: "Shanghai", note: "IB diploma", status: "Departed", state: "past" },
-  { time: "AS A KID", city: "Montevideo", note: "International preschool", status: "Departed", state: "past" }
+  { time: "EARLIER", city: "Montevideo", note: "International preschool", status: "Departed", state: "past" }
 ];
 // Every destination gets this many tiles, so the board lines up like a real one.
 const FLAP_COUNT = 10;
@@ -1180,7 +1178,7 @@ function renderAbout(s) {
     right.append($("about-link"));   // the link closes the shorter right column, so both end level
     $("about-text").replaceChildren(left, right);
   }
-  // My baggage: one suitcase per fact
+  // Baggage claim: one suitcase per fact
   const bags = $("bags");
   bags.replaceChildren();
   NOW_KEYS.filter(k => s[k]).forEach((k, i) => {
@@ -1383,7 +1381,7 @@ win.addEventListener("pointermove", e => {
 win.addEventListener("pointerleave", () => { bagPointerX = null; updateActiveBag(); });
 win.addEventListener("scroll", () => { if (!bagAnimating) updateActiveBag(); }, { passive: true });
 
-// The "My baggage" cue under the hero scrolls down to the band (without changing tabs)
+// The "Baggage claim" cue under the hero scrolls down to the band (without changing tabs)
 $("scroll-cue").addEventListener("click", e => {
   e.preventDefault();
   $("baggage").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
