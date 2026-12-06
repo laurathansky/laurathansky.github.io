@@ -17,10 +17,10 @@
   [CSS-03 HEADER]        top bar, tabs, internship pill
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
-  [CSS-06 BOARD]         the Departures board
+  [CSS-06 BOARD]         the airport departure board (split-flap tiles)
   [CSS-07 LANDING MORE]  "right now" facts, skills with proof, about
   [CSS-08 TRACKER]       skill tracker: steps, skills list, projects
-  [CSS-09 CV]            CV dropdowns
+  [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
   [CSS-11 FOOTER]
   [CSS-12 SMALL SCREENS]
@@ -39,7 +39,7 @@
   [JS-05 TABS]           which tab shows (#about, #tracker, #cv, #contact)
   [JS-06 EMAIL OPTIONS]  draws the email buttons
   [JS-07 BOARD]          draws the board and the flip animation
-  [JS-08 CV]             draws the CV dropdowns
+  [JS-08 CV]             draws the CV tab
   [JS-09 SHEET]          reads the Google Sheet
   [JS-10 ABOUT]          fills in name, facts, about text, contact
   [JS-11 TRACKER]        skills list, filters, project cards, skill preview
@@ -134,66 +134,128 @@
      ===================================================================== */
   .hero {
     display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: clamp(24px, 3.5vw, 52px); padding: clamp(24px, 4vh, 40px) 0 28px; align-items: stretch;
+    gap: clamp(24px, 3.5vw, 52px); padding: clamp(18px, 3vh, 32px) 0 24px; align-items: stretch;
   }
   .hero-text { display: flex; flex-direction: column; }
-  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(3.2rem, 6.4vw, 6.6rem); margin: 0 0 10px; }
-  .headline { font-size: clamp(1.05rem, 1.4vw, 1.25rem); font-weight: 700; color: var(--muted); margin: 0 0 22px; }
-  .ask { font-size: clamp(1.55rem, 2.45vw, 2.3rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 24ch; }
-  .dream { font-size: clamp(1.05rem, 1.3vw, 1.2rem); margin: 0 0 22px; max-width: 46ch; }
+  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(3rem, 5.4vw, 5.6rem); margin: 0 0 8px; }
+  .headline { font-size: clamp(1.02rem, 1.3vw, 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 16px; }
+  .ask { font-size: clamp(1.45rem, 2.2vw, 2.05rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 30ch; }
+  .dream { font-size: clamp(1rem, 1.2vw, 1.1rem); margin: 0 0 18px; max-width: 52ch; }
 
   /* =====================================================================
-     [CSS-05 PASS]  boarding pass: pick a reason, an email opens
+     [CSS-05 PASS]  the boarding pass with the email options
+     Notches at the perforation are real cut-outs (mask), so the glass shows through.
      ===================================================================== */
   .pass {
-    margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) 210px;
+    --stub: 200px;
+    margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); overflow: hidden;
+    -webkit-mask: radial-gradient(circle 12px at calc(100% - var(--stub)) 0, #0000 11.5px, #000 12px),
+                  radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
+    -webkit-mask-composite: source-in;
+            mask: radial-gradient(circle 12px at calc(100% - var(--stub)) 0, #0000 11.5px, #000 12px),
+                  radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
+            mask-composite: intersect;
   }
+  .pass-band {
+    display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+    background: linear-gradient(90deg, rgba(155,44,88,.96), rgba(186,66,114,.9)); color: var(--paper);
+    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .pass-band svg { width: 18px; height: 18px; flex: none; }
+  .pass-band .flight { margin-left: auto; font-family: var(--mono); letter-spacing: 0.06em; }
+  .pass-body { padding: 12px 22px 16px; }
+
+  /* CPH -> YOU? */
+  .route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 10px; }
+  .code { display: block; font-weight: 900; font-size: clamp(1.8rem, 2.5vw, 2.2rem); line-height: 1; letter-spacing: -0.02em; }
+  .route .to .code { color: var(--berry); }
+  .route .to { text-align: right; }
+  .city { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
+  .route-line { position: relative; height: 22px; }
+  .route-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(42,16,32,.3); }
+  .route-line svg { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(90deg); background: transparent; color: var(--berry); }
+
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 8px 0 10px; border-top: 1px solid rgba(42,16,32,.12); border-bottom: 2px dashed rgba(42,16,32,.18); }
+  .fields dt, .stub dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .fields dd, .stub dd { margin: 1px 0 0; font-weight: 900; font-size: 0.98rem; line-height: 1.2; }
+  .mono { font-family: var(--mono); letter-spacing: 0.04em; }
+
+  .pass-cta { margin: 10px 0 8px; font-size: 0.93rem; color: var(--muted); }
+  .pass-cta strong { color: var(--plum); font-size: 1.05rem; }
+  .options { display: grid; gap: 8px; }
+  .options-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options-row .option { font-size: 0.9rem; padding: 10px 14px; }
+  .options-row .option:first-child { grid-column: 1 / -1; }   /* the main option gets the full width */
+  .option { justify-content: space-between; }
+  .option .arrow { width: 15px; height: 15px; flex: none; }
+
+  /* the tear-off stub */
+  .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); display: flex; flex-direction: column; }
+  .stub { margin: 0; padding: 14px 18px 16px; display: grid; gap: 9px; flex: 1; align-content: start; }
+  .stub .route-mini { font-weight: 900; font-size: 1.15rem; }
+  .stub .route-mini span { color: var(--berry); }
+  .barcode {
+    margin: auto 18px 16px; height: 40px; border-radius: 2px; opacity: .85;
+    background: repeating-linear-gradient(90deg, var(--plum) 0 2px, transparent 2px 4px, var(--plum) 4px 5px, transparent 5px 8px, var(--plum) 8px 11px, transparent 11px 12px, var(--plum) 12px 13px, transparent 13px 16px);
+  }
+
+  /* Contact tab uses a simple version */
   .pass-main { padding: 20px 22px 22px; }
   .pass-title { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.01em; margin: 0 0 4px; }
   .pass-hint { color: var(--muted); font-size: 0.95rem; margin: 0 0 14px; }
-  .options { display: grid; gap: 8px; }
-  .option { justify-content: space-between; }
-  .option .arrow { width: 16px; height: 16px; flex: none; }
-  .pass-stub {
-    margin: 0; padding: 20px 20px 18px; border-left: 2px dashed rgba(42,16,32,.22); position: relative;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .stub dt { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-  .stub dd { margin: 0; font-weight: 800; line-height: 1.25; }
-  .stub dd.big { font-family: var(--mono); font-size: 1.15rem; color: var(--berry); letter-spacing: 0.03em; }
-
 
   /* =====================================================================
-     [CSS-06 BOARD]  Departures, newest at the top
+     [CSS-06 BOARD]  airport departure board with split-flap letters
      ===================================================================== */
   .board {
-    color: var(--paper); border-radius: var(--radius); padding: 22px 22px 16px; display: flex; flex-direction: column;
+    color: var(--paper); border-radius: var(--radius); padding: 20px 20px 14px; display: flex; flex-direction: column;
     background: var(--glass-dark); border: 1px solid rgba(255,255,255,.16);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 24px 60px -20px rgba(42,16,32,.6);
   }
-  .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-  .board-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--rose); display: grid; place-items: center; flex: none; }
-  .board-icon svg { width: 22px; height: 22px; }
-  .board-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; }
-  .board-clock { margin-left: auto; font-family: var(--mono); color: var(--rose); font-size: 0.95rem; }
-  .board-table { width: 100%; flex: 1; border-collapse: separate; border-spacing: 0 6px; }   /* flex: 1 lets the rows grow to fill the board */
-  .board-table th { text-align: left; font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,.6); padding: 0 10px 2px 12px; }
-  .board-table td { padding: 11px 10px 11px 12px; background: rgba(255,255,255,.06); vertical-align: middle; }
+  .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+  .board-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--rose); display: grid; place-items: center; flex: none; }
+  .board-icon svg { width: 24px; height: 24px; }
+  .board-title { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1; }
+  .board-title small { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,.55); letter-spacing: 0; margin-top: 3px; }
+  .board-clock { margin-left: auto; font-family: var(--mono); font-size: 1.15rem; color: var(--rose); background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 8px; }
+
+  .board-table { width: 100%; flex: 1; border-collapse: separate; border-spacing: 0 5px; }   /* flex: 1 lets the rows fill the board */
+  .board-table th { text-align: left; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,.5); padding: 0 8px 4px 10px; }
+  .board-table td { padding: 7px 8px 7px 10px; background: rgba(0,0,0,.22); vertical-align: middle; }
   .board-table td:first-child { border-radius: 10px 0 0 10px; }
   .board-table td:last-child { border-radius: 0 10px 10px 0; }
-  .b-when { font-weight: 700; white-space: nowrap; width: 6.2rem; color: rgba(255,255,255,.8); }
-  .b-city { font-family: var(--mono); font-weight: 600; font-size: clamp(1rem, 1.35vw, 1.2rem); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; color: var(--rose); }
-  .b-note { font-size: 0.92rem; color: rgba(255,255,255,.85); }
-  .flip-char { display: inline-block; min-width: 0.62em; text-align: center; }
+  .b-time { font-family: var(--mono); font-weight: 600; white-space: nowrap; color: #f6cdda; font-size: 0.95rem; }
+  .b-dest { white-space: nowrap; }
+  .b-note { display: block; font-size: 0.78rem; color: rgba(255,255,255,.6); margin-top: 4px; white-space: normal; }
+
+  /* one tile per letter, with the split line across the middle */
+  .flaps { display: inline-flex; gap: 2px; }
+  .flap {
+    position: relative; display: inline-grid; place-items: center;
+    width: 1.42em; height: 1.7em; border-radius: 4px;
+    font-family: var(--mono); font-weight: 600; font-size: clamp(0.9rem, 1.1vw, 1.05rem); line-height: 1; color: #f6cdda;
+    background: linear-gradient(180deg, #3d1830 0 49.5%, #2c0f21 50.5% 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 1px rgba(0,0,0,.5);
+  }
+  .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.65); }
+  .flap.blank { background: linear-gradient(180deg, #33142a 0 49.5%, #260d1d 50.5% 100%); }
+  .flap.tick { animation: flap 90ms ease-in; }
+  @keyframes flap { 0% { transform: rotateX(0); } 50% { transform: rotateX(80deg); } 100% { transform: rotateX(0); } }
+
+  .status { font-family: var(--mono); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .status.boarding { color: var(--plum); background: #f6cdda; padding: 3px 8px; border-radius: 6px; }
+  .status.confirmed { color: #9fe0c0; }
+  .status.current { color: #f6cdda; }
+  .status.departed { color: rgba(255,255,255,.45); }
+
   /* the next departure: the internship */
-  .board-table tr.next td { background: linear-gradient(180deg, rgba(246,205,218,.97), rgba(233,185,200,.92)); color: var(--plum); padding-top: 16px; padding-bottom: 16px; }
-  .board-table tr.next .b-when { color: var(--plum); }
-  .board-table tr.next .b-city { color: var(--plum); font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
-  .board-table tr.next .b-note { font-weight: 800; color: var(--plum); }
-  .board-table tr.now .b-when::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); margin-left: 8px; vertical-align: 2px; }
-  .board-table tr.past td { opacity: .72; }
-  .board-foot { margin-top: auto; padding-top: 10px; font-size: 0.9rem; color: rgba(255,255,255,.75); }
+  .board-table tr.next td { background: rgba(233,185,200,.2); padding-top: 10px; padding-bottom: 10px; }
+  .board-table tr.next .flap { color: var(--plum); background: linear-gradient(180deg, #fbe0e9 0 49.5%, #efc3d1 50.5% 100%); }
+  .board-table tr.next .flap::after { background: rgba(42,16,32,.35); }
+  .board-table tr.next .b-note { color: #f6cdda; font-weight: 700; }
+  .board-table tr.past td { opacity: .7; }
+  .board-foot { margin-top: auto; padding-top: 8px; font-size: 0.85rem; color: rgba(255,255,255,.65); }
 
   /* =====================================================================
      [CSS-07 LANDING MORE]
@@ -269,31 +331,26 @@
   .tracker-note { color: var(--muted); font-size: 0.93rem; margin-top: 4px; }
 
   /* =====================================================================
-     [CSS-09 CV]
+     [CSS-09 CV]  laid out like my Word CV: section name on the left, content on the right
      ===================================================================== */
-  .cv { margin: 0 0 56px; padding: 4px 28px; }
-  .cv details { border-bottom: 1px solid rgba(255,255,255,.7); }
-  .cv details:last-child { border-bottom: 0; }
-  .cv summary { list-style: none; cursor: pointer; padding: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
-  .cv summary::-webkit-details-marker { display: none; }
-  .cv-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
-  .cv-preview { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
-  .cv-toggle { width: 34px; height: 34px; border-radius: 12px; background: rgba(255,255,255,.7); box-shadow: var(--glass-shadow); position: relative; flex: none; }
-  .cv-toggle::before, .cv-toggle::after { content: ""; position: absolute; left: 10px; right: 10px; top: 16px; height: 2.5px; background: var(--berry); transition: transform 200ms ease; }
-  .cv-toggle::after { transform: rotate(90deg); }
-  .cv details[open] .cv-toggle::after { transform: rotate(0deg); }
-  .cv-body { padding: 0 0 24px; }
-  .entries { list-style: none; margin: 0; padding: 0; }
-  .entry { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 4px 24px; padding: 10px 0; }
-  .entry-when { color: var(--muted); font-weight: 700; font-size: 0.95rem; padding-top: 2px; }
-  .entry-title { font-weight: 800; display: block; }
-  .entry-where { display: block; color: var(--muted); }
-  .entry ul { margin: 6px 0 0; padding-left: 18px; max-width: 78ch; }
-  .entry li { margin: 3px 0; }
-  .chip-groups { display: grid; gap: 16px; }
-  .chip-label { display: block; font-weight: 800; margin-bottom: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .chips li { padding: 5px 12px; background: rgba(255,255,255,.6); border: 1px solid var(--glass-edge); border-radius: 999px; font-size: 0.95rem; font-weight: 700; }
+  .cv { margin: 0 0 56px; padding: 8px 32px; }
+  .cv-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.75); }
+  .cv-section:last-child { border-bottom: 0; }
+  .cv-heading { font-size: 0.95rem; font-weight: 900; color: var(--berry); letter-spacing: 0.02em; padding-top: 2px; }
+  .cv-entry + .cv-entry { margin-top: 14px; }
+  .cv-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .cv-line strong { font-weight: 800; }
+  .cv-where { color: var(--plum); }
+  .cv-where::before { content: "·"; margin-right: 10px; color: var(--muted); }
+  .cv-when { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  .cv-detail { color: var(--muted); margin: 2px 0 0; }
+  .cv-entry ul { margin: 6px 0 0; padding-left: 18px; max-width: 80ch; }
+  .cv-entry li { margin: 3px 0; }
+  .cv-rows { display: grid; gap: 6px; }
+  .cv-rows p strong { font-weight: 800; margin-right: 8px; }
+  .cv-pdf { margin: 14px 0 0; }
+  #cv .page-head { grid-template-columns: 1fr; }
+  #cv .lede { max-width: 95ch; }
 
   /* =====================================================================
      [CSS-10 CONTACT]
@@ -326,18 +383,26 @@
     .bar-inner { flex-wrap: wrap; height: auto; padding: 12px 16px 10px; gap: 8px 18px; border-radius: 24px; }
     .tabs { order: 3; width: 100%; gap: 14px; overflow-x: auto; }
     .tabs a { font-size: 0.95rem; }
-    .pass { grid-template-columns: 1fr; }
-    .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.28); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-    .board { padding: 18px 14px 14px; overflow: hidden; }
-    .b-note { display: none; }
-    .board-table td.b-city { border-radius: 0 10px 10px 0; font-size: 1rem; }
-    .board-table tr.next .b-city { font-size: 1.1rem; }
-    .board-table th:last-child { display: none; }
+    .pass { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
+    .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.25); }
+    .pass-stub .pass-band { display: none; }
+    .stub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .barcode { margin: 0 18px 16px; height: 30px; }
+    .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .options-row { grid-template-columns: 1fr; }
+    .options-row .option { min-height: 0; }
+    .board { padding: 16px 10px 12px; overflow: hidden; }
+    .board-title small { display: none; }
+    .flap { width: 1.3em; font-size: 0.78rem; }
+    .flaps { gap: 1px; }
+    .board-table th:last-child, .board-table td:last-child { display: none; }
+    .board-table td.b-dest { border-radius: 0 10px 10px 0; }
     .now-strip { grid-template-columns: 1fr; }
     .now-strip div + div { padding-left: 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.7); }
-    .cv { padding: 4px 18px; }
     .steps { grid-template-columns: 1fr; }
-    .entry { grid-template-columns: 1fr; gap: 0; }
+    .cv { padding: 4px 18px; }
+    .cv-section { grid-template-columns: 1fr; gap: 8px; }
+    .cv-when { margin-left: 0; width: 100%; }
     .projects { columns: 1; }
     .showing { margin-left: 0; width: 100%; }
   }
@@ -349,6 +414,8 @@
     .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .pill-dot { animation: pulse 2.4s ease-in-out infinite; }
+    .status.boarding { animation: blink 1.6s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: .55; } }
     @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(233,185,200,0); } }
   }
 
@@ -439,30 +506,51 @@
           <p class="dream">My dream is to do it abroad. I grew up between Uruguay, Shanghai and Denmark, and I'm at my best somewhere new. Copenhagen works too.</p>
 
           <div class="pass glass" aria-labelledby="pass-title">
-            <div class="pass-main">
-              <h2 class="pass-title" id="pass-title">Have a spot on your team?</h2>
-              <p class="pass-hint">Pick what fits, and an email to me opens ready to send.</p>
-              <div class="options" id="email-options"></div>
+            <div class="pass-main-col">
+              <div class="pass-band">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+                <span id="pass-title">Boarding pass</span>
+                <span class="flight">Flight LT0827</span>
+              </div>
+              <div class="pass-body">
+                <div class="route">
+                  <div><span class="code">CPH</span><span class="city">Copenhagen</span></div>
+                  <div class="route-line" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+                  </div>
+                  <div class="to"><span class="code">YOU?</span><span class="city">Your team, ideally abroad</span></div>
+                </div>
+                <dl class="fields">
+                  <div><dt>Departs</dt><dd class="mono">AUG 2027</dd></div>
+                  <div><dt>Stay</dt><dd>3 months</dd></div>
+                  <div><dt>Seat</dt><dd>Ideally abroad</dd></div>
+                </dl>
+                <p class="pass-cta"><strong>Have a spot on your team?</strong> Pick a reason to email me.</p>
+                <div class="options options-row" id="email-options"></div>
+              </div>
             </div>
-            <dl class="pass-stub stub">
-              <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
-              <div><dt>Departs</dt><dd class="big">AUG 2027</dd></div>
-              <div><dt>Stay</dt><dd>3 months</dd></div>
-              <div><dt>Destination</dt><dd>Your team, ideally abroad</dd></div>
-            </dl>
+            <div class="pass-stub" aria-hidden="true">
+              <div class="pass-band"><span class="flight" style="margin-left:0">LT0827</span></div>
+              <dl class="stub">
+                <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
+                <div><dt>Route</dt><dd class="route-mini">CPH <span>→</span> YOU?</dd></div>
+                <div><dt>Boarding</dt><dd class="mono">AUG 2027</dd></div>
+              </dl>
+              <div class="barcode"></div>
+            </div>
           </div>
         </div>
 
         <div class="board" aria-labelledby="board-title">
           <div class="board-head">
             <span class="board-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#2a1020" stroke-width="3" stroke-linecap="square"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              <svg viewBox="0 0 24 24" fill="#2a1020"><path d="M2.5 19h19v2h-19zM22.07 9.64c-.21-.8-1.04-1.28-1.84-1.06L14.92 10 8 3.57l-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
             </span>
-            <h2 class="board-title" id="board-title">Departures</h2>
+            <h2 class="board-title" id="board-title">Departures<small>Where I've lived, and where I'm going next</small></h2>
             <span class="board-clock" id="board-clock" aria-hidden="true"></span>
           </div>
           <table class="board-table">
-            <thead><tr><th scope="col">When</th><th scope="col">Destination</th><th scope="col">Why</th></tr></thead>
+            <thead><tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Remarks</th></tr></thead>
             <tbody id="board-rows"></tbody>
           </table>
           <p class="board-foot">Next departure at the top, then back in time to where it all started.</p>
@@ -531,7 +619,8 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="cv-title">CV</h1>
-          <p class="lede">My experience, education and skills. Open a section to read more.</p>
+          <p class="lede" id="cv-summary"></p>
+          <p class="cv-pdf"><a class="text-link" id="cv-pdf-link" href="#contact">Email me for my CV as a PDF</a></p>
         </div>
       </div>
       <div class="cv glass" id="cv-list"></div>
@@ -602,98 +691,83 @@ const NOW_KEYS = ["Working", "Studying", "Exchange", "Languages"];
 
 /* =======================================================================
    [JS-02 BOARD DATA]  newest at the top
-   state: "next" = the internship, "now" = where I am, "past" = before
+   status: Boarding, Confirmed, Current or Departed (sets the colour)
+   state: "next" = the internship row, "past" = dimmed
    ======================================================================= */
 const BOARD = [
-  { when: "Aug 2027", city: "Your team?", note: "3-month internship, ideally abroad", state: "next" },
-  { when: "Jan 2027", city: "Honolulu", note: "Exchange semester" },
-  { when: "Now", city: "Copenhagen", note: "EK and ECCO", state: "now" },
-  { when: "2018", city: "Shanghai", note: "IB diploma", state: "past" },
-  { when: "Early years", city: "Montevideo", note: "International preschool", state: "past" }
+  { time: "AUG 27", city: "Your team?", note: "3-month internship, ideally abroad", status: "Boarding", state: "next" },
+  { time: "JAN 27", city: "Honolulu", note: "Exchange semester", status: "Confirmed" },
+  { time: "NOW", city: "Copenhagen", note: "EK and ECCO", status: "Current" },
+  { time: "2018", city: "Shanghai", note: "IB diploma", status: "Departed", state: "past" },
+  { time: "EARLY", city: "Montevideo", note: "International preschool", status: "Departed", state: "past" }
 ];
+// Every destination gets this many tiles, so the board lines up like a real one.
+const FLAP_COUNT = 10;
 
 /* =======================================================================
-   [JS-03 CV DATA]
+   [JS-03 CV DATA]  same sections, order and wording as my Word CV
+   Section types: rows (bold label + text), entries (title, place, dates, bullets), text
    ======================================================================= */
+const CV_SUMMARY = "Proactive and curious Marketing & Economics student who takes initiative and questions assumptions to find new and creative ways of doing things. Having lived in Uruguay, Shanghai and Denmark, I bring a global outlook and strong intercultural understanding, and I see anything unfamiliar as a chance to learn. I have strong interpersonal skills, love connecting with people and being challenged, and I'm especially interested in how brands build meaningful connections with their audiences.";
+
 const CV = [
-  {
-    title: "Experience", preview: "ECCO, Hotel Absalon Group, Hotel Astoria", open: true,
-    entries: [
-      { when: "May 2026 to now", title: "Student Assistant, PR and Communications", where: "ECCO Shoes A/S, Global Marketing", points: [
-        "Building the brand's press office from scratch, monitoring ECCO's earned media across 9 global markets",
-        "Supporting the PR and Communications team and the Event and Campaign Lead with research and decks, from campaign overviews for agencies to competitor benchmarking",
-        "Helped prepare and host ECCO's Copenhagen Fashion Week pop-up event and an artist-collaboration runway show, working closely with agencies",
-        "Mapped competitor cause marketing and 27 European charity walking events for ECCO's Walk your Walk platform, and recommended a dedicated landing page for ECCO's charity work",
-        "Researched trends in formal footwear and Instagram Reels as input for product and content strategy",
-        "Supported the Influencer and Talent lead with talent management and organic content monitoring"
-      ] },
-      { when: "May to Aug 2026", title: "Store Assistant", where: "ECCO Shoes A/S, Flagship Store", points: [
-        "Advised an international customer base and handled complex inquiries"
-      ] },
-      { when: "Mar to Sep 2025", title: "Front Desk Receptionist", where: "Hotel Absalon Group", points: [
-        "Handled front desk tasks independently and gave guests sightseeing support"
-      ] },
-      { when: "Jan to Dec 2022", title: "Hotel Receptionist", where: "Hotel Astoria", points: [
-        "Handled check-ins, reservations and inquiries from international guests, and supported the breakfast staff"
-      ] },
-      { when: "2020 to 2021", title: "Earlier roles", where: "Luxury Cinema, Restaurant Firenze, Papas Cafe", points: [
-        "Cinema kiosk attendant, including supervising staff under 18, and waitress"
-      ] }
-    ]
-  },
-  {
-    title: "Education", preview: "EK, Hawaii Pacific University, Aalborg University, IB in Shanghai",
-    entries: [
-      { when: "2026 to 2027", title: "Markedsføringsøkonom (AP degree)", where: "Erhvervsakademi København", points: [
-        "Marketing and communication, market analysis, business models, economics, business law, statistics"
-      ] },
-      { when: "Jan to May 2027", title: "Exchange semester", where: "Hawaii Pacific University, Honolulu" },
-      { when: "2024 to 2025", title: "Medialogy, BSc (2 semesters)", where: "Aalborg University Copenhagen", points: [
-        "Data handling in Python and C#, UI design in Figma, A/B testing"
-      ] },
-      { when: "2021", title: "Folk high school", where: "Roskilde Festival Højskole", points: [
-        "Leadership, events, ceramics, art"
-      ] },
-      { when: "2018 to 2020", title: "International Baccalaureate, 40 points", where: "Nord Anglia International School, Shanghai" },
-      { when: "2017 to 2018", title: "Sports boarding school, elite soccer", where: "Vejle Idrætsefterskole" },
-      { when: "Courses", title: "ITU Coding Café 2026", where: "5-week workshop on web development, robotics, AI and data analysis" },
-      { when: "Courses", title: "Mandarin", where: "Studieskolen Copenhagen and Hello Mandarin online course" }
-    ]
-  },
-  {
-    title: "Skills", preview: "Brand and PR, AI and digital, business, languages",
-    groups: [
-      { label: "Brand and PR", items: ["Press office", "Earned media monitoring", "Event production", "Competitor benchmarking", "Organic content monitoring"] },
-      { label: "AI and digital", items: ["AI-assisted research", "Deck building", "Vibe coding", "Rapid web prototyping", "Figma", "Video editing", "Basic Python, C# and HTML"] },
-      { label: "Business", items: ["Market analysis", "Business model analysis", "Data and financial analysis", "PowerPoint", "Excel", "Canva"] },
-      { label: "Languages", items: ["Danish (fluent)", "English (fluent)", "Mandarin (beginner)"] }
-    ]
-  },
-  {
-    title: "Personal projects", preview: "This website, GitHub, modelling",
-    entries: [
-      { title: "This website and Skill tracker", where: "A CV I built myself, with a tracker that shows the work behind each skill" },
-      { title: "GitHub", where: "github.com/laurathansky, where I publish my coding projects" },
-      { title: "Modelling", where: "Modelling work with CEA Capsule" }
-    ]
-  },
-  {
-    title: "Volunteering and travel", preview: "IMCC, Roskilde Festival, coaching, tutoring, Southeast Asia",
-    entries: [
-      { title: "Volunteer Educator", where: "IMCC Sexekspressen, sex and health education for 8th graders" },
-      { title: "Festival Volunteer", where: "Roskilde Festival and Musik i Lejet, guest check-in, accreditation and service" },
-      { title: "Founder, Art Therapy Program", where: "Weekly creative sessions for children during recess" },
-      { title: "U12 Girls' Football Coach", where: "Led team training sessions" },
-      { title: "English Tutor", where: "For local Chinese school students" },
-      { title: "Backpacking, Southeast Asia", where: "6 months, including volunteering through Workaway" }
-    ]
-  },
-  {
-    title: "Interests", preview: "Reading, Pilates, dance, bass, Chinese culture, branding trends",
-    groups: [
-      { label: "What I love", items: ["Reading", "Pilates", "Yoga", "Dance", "Bass", "Travel", "Chinese language and culture", "Feminist history", "Documentaries", "Cinema", "Branding and marketing trends"] }
-    ]
-  }
+  { title: "Key skills", rows: [
+    { label: "Brand & PR", text: "Press office and earned media monitoring, event production, competitor benchmarking, organic content monitoring" },
+    { label: "AI & digital", text: "AI-assisted research and deck building, vibe coding and rapid web prototyping, Figma, video editing, basic Python, C# and HTML" },
+    { label: "Business", text: "Market and business model analysis, basic data and financial analysis, PowerPoint, Excel, Canva" },
+    { label: "Languages", text: "Danish (fluent), English (fluent), Mandarin (beginner)" }
+  ] },
+  { title: "Experience", entries: [
+    { title: "Student Assistant, PR & Communications", where: "ECCO Shoes A/S, Global Marketing", when: "May 2026 – present", points: [
+      "Building the brand's press office from scratch, monitoring ECCO's earned media across 9 global markets",
+      "Supporting the PR & Communications team and the Event & Campaign Lead with research and decks, from campaign overviews for agencies to competitor benchmarking",
+      "Helped prepare and host ECCO's Copenhagen Fashion Week pop-up event and an artist-collaboration runway show",
+      "Mapped competitor cause marketing and recommended a dedicated landing page for ECCO's charity work",
+      "Researched trends in formal footwear as input for product and content strategy",
+      "Supported the Influencer & Talent lead with organic content monitoring and talent gifting"
+    ] },
+    { title: "Store Assistant", where: "ECCO Shoes A/S, Flagship Store", when: "May – Aug 2026", points: [
+      "Advised an international customer base and handled complex inquiries with high service standards"
+    ] },
+    { title: "Front Desk Receptionist", where: "Hotel Absalon Group", when: "Mar – Sep 2025", points: [
+      "Handled front desk tasks independently and gave guests sightseeing support"
+    ] },
+    { title: "Hotel Receptionist", where: "Hotel Astoria", when: "Jan – Dec 2022", points: [
+      "Handled check-ins, reservations and inquiries from international guests, and supported the breakfast staff"
+    ] },
+    { title: "Earlier roles", when: "2020 – 2021", points: [
+      "Cinema Kiosk Attendant at Luxury Cinema, incl. supervising staff under 18; Waitress at Restaurant Firenze & Papas Cafe"
+    ] }
+  ] },
+  { title: "Education", entries: [
+    { title: "Markedsføringsøkonom (AP Degree)", where: "Erhvervsakademi København", when: "2026 – 2028",
+      detail: "Marketing and communication, market analysis, business models, economics, business law, statistics" },
+    { title: "Exchange semester", where: "Hawaii Pacific University, Honolulu", when: "Jan – May 2027" },
+    { title: "Medialogy, BSc (2 semesters)", where: "Aalborg University CPH", when: "2024 – 2025",
+      detail: "Data handling in Python and C#, UI design in Figma, A/B testing" },
+    { title: "Folk High School", where: "Roskilde Festival Højskole", when: "2021", detail: "Leadership, events, ceramics, art" },
+    { title: "International Baccalaureate, 40 points", where: "Nord Anglia International School, Shanghai", when: "2018 – 2020" },
+    { title: "Sports Boarding School, elite soccer", where: "Vejle Idrætsefterskole", when: "2017 – 2018" },
+    { title: "International Preschool", where: "Uruguay American International School, Montevideo" }
+  ] },
+  { title: "Courses", rows: [
+    { label: "ITU Coding Café 2026", text: "5-week workshop on web development, robotics, AI and data analysis" },
+    { label: "Mandarin", text: "Studieskolen Copenhagen and Hello Mandarin online course" }
+  ] },
+  { title: "Personal projects", rows: [
+    { label: "GitHub", text: "github.com/laurathansky, where I publish my (vibe)coding projects, including my CV website with a skill tracker where I log my work as I go: laurathansky.github.io/#tracker" },
+    { label: "Modelling", text: "modelling work with CEA Capsule" }
+  ] },
+  { title: "Volunteering & travel", rows: [
+    { label: "Volunteer Educator, IMCC Sexekspressen", text: "sex and health education for 8th graders" },
+    { label: "Festival Volunteer, Roskilde Festival & Musik i Lejet", text: "guest check-in, accreditation and service" },
+    { label: "Founder, Art Therapy Program", text: "weekly creative sessions for children during recess" },
+    { label: "U12 Girls' Football Coach", text: "led team training sessions" },
+    { label: "English Tutor", text: "for local Chinese school students" },
+    { label: "Backpacking, Southeast Asia", text: "6 months, incl. volunteering through Workaway" }
+  ] },
+  { title: "Interests", text: "Reading, Pilates, yoga, dance, bass, travel, Chinese language and culture, feminist history, documentaries, cinema, branding and marketing trends" },
+  { title: "References", text: "Available on request" }
 ];
 
 /* =======================================================================
@@ -740,10 +814,12 @@ function renderEmailOptions() {
     });
   });
   $("pill").href = mailto(EMAIL_OPTIONS[0].subject, EMAIL_OPTIONS[0].body);
+  $("cv-pdf-link").href = mailto("Your CV", "Hi Laura,\n\nCould you send me your CV as a PDF?\n\n");
 }
 
 /* =======================================================================
-   [JS-07 BOARD]  letters flip once; the top row (the internship) lands last
+   [JS-07 BOARD]  split-flap tiles flip through letters once on load.
+   The bottom row lands first and the top row (the internship) lands last.
    ======================================================================= */
 const FLIP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ?";
 function renderBoard() {
@@ -751,71 +827,79 @@ function renderBoard() {
   const flips = [];
   BOARD.forEach((row, i) => {
     const tr = el("tr", row.state ? { class: row.state } : {});
-    tr.append(el("td", { class: "b-when" }, row.when));
-    const city = el("td", { class: "b-city", "aria-label": row.city });
-    [...row.city.toUpperCase()].forEach(ch => {
-      const final = ch === " " ? " " : ch;
-      const span = el("span", { class: "flip-char", "aria-hidden": "true" }, final);
-      span.dataset.final = final;
-      city.append(span);
-      flips.push({ span, rank: BOARD.length - 1 - i });   // bottom row lands first
+    tr.append(el("td", { class: "b-time" }, row.time));
+
+    const dest = el("td", { class: "b-dest" });
+    const flaps = el("span", { class: "flaps", role: "img", "aria-label": row.city });
+    const letters = row.city.toUpperCase().padEnd(FLAP_COUNT, " ").slice(0, Math.max(FLAP_COUNT, row.city.length));
+    [...letters].forEach(ch => {
+      const tile = el("span", { class: "flap" + (ch === " " ? " blank" : ""), "aria-hidden": "true" }, ch === " " ? "" : ch);
+      flaps.append(tile);
+      if (ch !== " ") flips.push({ tile, final: ch, rank: BOARD.length - 1 - i });
     });
-    tr.append(city, el("td", { class: "b-note" }, row.note));
+    dest.append(flaps, el("span", { class: "b-note" }, row.note));
+    tr.append(dest);
+
+    const remarks = el("td");
+    remarks.append(el("span", { class: "status " + row.status.toLowerCase() }, row.status));
+    tr.append(remarks);
     body.append(tr);
   });
-  // a small clock in Copenhagen time, like a real board
-  const clock = () => { $("board-clock").textContent = "CPH " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Copenhagen" }); };
+
+  // clock in Copenhagen time, like a real board
+  const clock = () => { $("board-clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Copenhagen" }); };
   clock(); setInterval(clock, 30000);
 
   if (reducedMotion) return;
-  flips.forEach(({ span, rank }, n) => {
-    if (span.dataset.final === " ") return;
+  flips.forEach(({ tile, final, rank }, n) => {
     let ticks = 5 + rank * 5 + (n % 4);
     const timer = setInterval(() => {
-      if (ticks-- <= 0) { span.textContent = span.dataset.final; clearInterval(timer); return; }
-      span.textContent = FLIP_CHARS[Math.floor(Math.random() * FLIP_CHARS.length)];
-    }, 55);
+      tile.classList.remove("tick"); void tile.offsetWidth; tile.classList.add("tick");
+      if (ticks-- <= 0) { tile.textContent = final; clearInterval(timer); return; }
+      tile.textContent = FLIP_CHARS[Math.floor(Math.random() * FLIP_CHARS.length)];
+    }, 70);
   });
 }
 
 /* =======================================================================
-   [JS-08 CV]
+   [JS-08 CV]  draws the CV tab from CV DATA
    ======================================================================= */
 function renderCV() {
+  $("cv-summary").textContent = CV_SUMMARY;
   const wrap = $("cv-list");
+  wrap.replaceChildren();
   CV.forEach(section => {
-    const details = el("details", section.open ? { open: "" } : {});
-    const summary = el("summary");
-    const text = el("span");
-    text.append(el("span", { class: "cv-title" }, section.title), el("span", { class: "cv-preview" }, section.preview));
-    summary.append(text, el("span", { class: "cv-toggle", "aria-hidden": "true" }));
-    const body = el("div", { class: "cv-body" });
+    const sec = el("section", { class: "cv-section" });
+    sec.append(el("h2", { class: "cv-heading" }, section.title));
+    const body = el("div");
+
+    if (section.rows) {
+      const rows = el("div", { class: "cv-rows" });
+      section.rows.forEach(r => {
+        const line = el("p");
+        const dash = section.title === "Key skills" ? "" : "– ";   // Key skills have no dash in my Word CV
+        line.append(el("strong", {}, r.label), document.createTextNode(dash + r.text));
+        rows.append(line);
+      });
+      body.append(rows);
+    }
     if (section.entries) {
-      const ul = el("ul", { class: "entries" });
       section.entries.forEach(e => {
-        const li = el("li", { class: "entry" });
-        li.append(el("span", { class: "entry-when" }, e.when || ""));
-        const main = el("div");
-        main.append(el("span", { class: "entry-title" }, e.title));
-        if (e.where) main.append(el("span", { class: "entry-where" }, e.where));
-        if (e.points) { const pts = el("ul"); e.points.forEach(p => pts.append(el("li", {}, p))); main.append(pts); }
-        li.append(main); ul.append(li);
+        const entry = el("div", { class: "cv-entry" });
+        const line = el("div", { class: "cv-line" });
+        line.append(el("strong", {}, e.title));
+        if (e.where) line.append(el("span", { class: "cv-where" }, e.where));
+        if (e.when) line.append(el("span", { class: "cv-when" }, e.when));
+        entry.append(line);
+        if (e.detail) entry.append(el("p", { class: "cv-detail" }, e.detail));
+        if (e.points) { const ul = el("ul"); e.points.forEach(pt => ul.append(el("li", {}, pt))); entry.append(ul); }
+        body.append(entry);
       });
-      body.append(ul);
     }
-    if (section.groups) {
-      const groups = el("div", { class: "chip-groups" });
-      section.groups.forEach(g => {
-        const block = el("div");
-        block.append(el("span", { class: "chip-label" }, g.label));
-        const chips = el("ul", { class: "chips" });
-        g.items.forEach(i => chips.append(el("li", {}, i)));
-        block.append(chips); groups.append(block);
-      });
-      body.append(groups);
-    }
-    details.append(summary, body);
-    wrap.append(details);
+    if (section.text) body.append(el("p", {}, section.text));
+
+    sec.append(body);
+    wrap.append(sec);
   });
 }
 
