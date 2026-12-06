@@ -1150,7 +1150,6 @@ function renderContact(s) {
   mail.addEventListener("click", e => { e.preventDefault(); openMail(GENERAL); });
   links.append(mail);
   if (s["LinkedIn"]) links.append(el("a", { href: s["LinkedIn"], rel: "me" }, "LinkedIn"));
-  links.append(el("a", { href: "https://github.com/laurathansky", rel: "me" }, "GitHub"));
   renderEmailOptions();
 }
 
