@@ -344,6 +344,7 @@
     background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
   }
   .claim-sign svg { width: 20px; height: 20px; }
+  .claim-title { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
 
   .baggage-window {
     overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
@@ -783,12 +784,13 @@
         </a>
       </div>
 
-      <section class="claim reveal" id="baggage" aria-label="Baggage claim">
+      <section class="claim reveal" id="baggage" aria-labelledby="claim-title">
         <div class="claim-head">
           <span class="claim-sign" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
             Baggage claim
           </span>
+          <h2 class="claim-title" id="claim-title">The luggage I bring with me</h2>
         </div>
         <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="Baggage claim. Move the mouse or scroll sideways to see each suitcase.">
           <dl class="carousel" id="bags"></dl>
