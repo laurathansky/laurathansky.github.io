@@ -351,99 +351,75 @@
             mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   .baggage-window::-webkit-scrollbar { display: none; }
-  .carousel { display: flex; align-items: flex-end; width: max-content; margin: 0; padding: 0 3vw 10px; }   /* room for the wheels */   /* bags of different heights stand on the belt */
+  .carousel { display: flex; align-items: flex-end; width: max-content; margin: 0; padding: 0 3vw 4px; }   /* room for the feet */   /* bags of different heights stand on the belt */
 
-  /* one hard-shell suitcase with depth:
-       body    light from above, rounded sides, two raised ribs and a zipper seam (.bag, ::before)
-       handle  a solid bar on two posts (.bag-handle)
-       wheels  two spinner wheels (.bag-wheels)
-       tag     leather tag on a strap looped over the handle, text in a sunken window (.tag-swing, .tag-leather, .tag-card)
+  /* one hard-shell suitcase, quiet and premium:
+       shell   soft light from above, fine vertical grooves, rounded corners (.bag)
+       handle  a slim bar on two small mounts (.bag-handle)
+       feet    two small nubs in a darker shade (.bag-feet)
+       tag     a small leather tag tied to the top edge, lined up with the text; it holds the label (dt.bag-tag)
+       text    printed straight on the shell, like a monogram (dd.bag-text)
      sizes: --w width, --h min height, --t scales radius, padding, handle and text together */
-  .bag-lg  { --w: 360px; --h: 184px; --t: 1; }
-  .bag-md  { --w: 290px; --h: 158px; --t: .96; }
-  .bag-sm  { --w: 236px; --h: 138px; --t: .92; }
-  .bag-xs  { --w: 188px; --h: 120px; --t: .86; }
-  .bag-xxs { --w: 150px; --h: 112px; --t: .82; }
+  .bag-lg  { --w: 340px; --h: 150px; --t: 1; }
+  .bag-md  { --w: 280px; --h: 134px; --t: .96; }
+  .bag-sm  { --w: 228px; --h: 120px; --t: .92; }
+  .bag-xs  { --w: 184px; --h: 108px; --t: .88; }
+  .bag-xxs { --w: 152px; --h: 104px; --t: .84; }
   .bag {
-    --p: calc(26px * var(--t, 1));         /* space above the tag, where the strap shows */
-    --r: calc(16px * var(--t, 1));         /* corner radius */
-    position: relative; flex: none; width: var(--w, 290px); min-height: var(--h, 158px); margin: 0 28px 0 0;
-    padding: var(--p) 0 calc(20px * var(--t, 1)); border-radius: var(--r);
-    display: flex; flex-direction: column; align-items: center;
+    position: relative; flex: none; width: var(--w, 280px); min-height: var(--h, 134px); margin: 0 30px 0 0;
+    padding: calc(46px * var(--t, 1)) calc(22px * var(--t, 1)) calc(20px * var(--t, 1));
+    border-radius: calc(22px * var(--t, 1)); color: var(--ink);
+    display: flex; flex-direction: column; justify-content: center;
     background:
-      linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,.2)),   /* light from above */
-      linear-gradient(90deg, rgba(255,255,255,.14), transparent 14%, transparent 86%, rgba(0,0,0,.16)),           /* rounded sides */
-      linear-gradient(90deg,                                                                                     /* two raised ribs */
-        transparent calc(11% - 2px), rgba(255,255,255,.3) calc(11% - 2px) 11%, rgba(0,0,0,.2) 11% calc(11% + 2px),
-        transparent calc(11% + 2px) calc(89% - 2px), rgba(255,255,255,.3) calc(89% - 2px) 89%, rgba(0,0,0,.2) 89% calc(89% + 2px), transparent calc(89% + 2px)),
+      linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 34%, rgba(0,0,0,0) 66%, rgba(0,0,0,.16)),   /* light from above */
+      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.07) 13px 14px, rgba(0,0,0,.06) 14px 15px), /* fine grooves */
       var(--bag);
     box-shadow:
-      inset 0 2px 1px rgba(255,255,255,.35),        /* top edge catches the light */
-      inset 0 -3px 2px rgba(0,0,0,.18),             /* bottom edge in shadow */
-      0 20px 22px -14px rgba(42,16,32,.6);          /* shadow on the belt */
+      inset 0 1.5px 0 rgba(255,255,255,.4),         /* top edge catches the light */
+      inset 0 -2px 3px rgba(0,0,0,.12),             /* bottom edge turns away */
+      0 18px 20px -14px rgba(42,16,32,.55);         /* shadow on the belt */
     transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
-  .bag::before {                           /* zipper seam a few px inside the edge */
-    content: ""; position: absolute; inset: calc(6px * var(--t, 1)); border-radius: calc(var(--r) - 5px); pointer-events: none;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.16), 0 0 0 1px rgba(255,255,255,.14);
+  .bag-handle {                            /* slim bar on two small mounts */
+    position: absolute; left: 50%; top: calc(-9px * var(--t, 1)); width: max(46px, 30%); height: calc(9px * var(--t, 1)); transform: translateX(-50%);
+    border: calc(3.5px * var(--t, 1)) solid var(--hardware); border-bottom: 0; border-radius: 8px 8px 0 0;
   }
-  .bag-handle {                            /* solid bar on two posts */
-    position: absolute; z-index: 1; left: 50%; top: calc(-15px * var(--t, 1)); width: max(48px, 32%); height: calc(15px * var(--t, 1));
-    transform: translateX(-50%);
+  .bag-feet {                              /* two small nubs */
+    position: absolute; left: 14%; right: 14%; bottom: -4px; height: 4px;
+    background: linear-gradient(var(--hardware), var(--hardware)) left / calc(18px * var(--t, 1)) 100% no-repeat,
+                linear-gradient(var(--hardware), var(--hardware)) right / calc(18px * var(--t, 1)) 100% no-repeat;
+    border-radius: 0 0 3px 3px;
   }
-  .bag-handle::before {                    /* the bar */
-    content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(9px * var(--t, 1)); border-radius: 99px;
-    background: linear-gradient(180deg, #6a4658, #2a1020 85%); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 2px 3px rgba(42,16,32,.35);
-  }
-  .bag-handle::after {                     /* the two posts it sits on */
-    content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: calc(8px * var(--t, 1));
-    background: linear-gradient(#2a1020, #2a1020) left / calc(11px * var(--t, 1)) 100% no-repeat,
-                linear-gradient(#2a1020, #2a1020) right / calc(11px * var(--t, 1)) 100% no-repeat;
-  }
-  .bag-wheels {                            /* two spinner wheels with a small housing */
-    position: absolute; left: 9%; right: 9%; bottom: calc(-10px * var(--t, 1)); height: calc(12px * var(--t, 1));
-    background:
-      radial-gradient(circle at 50% 62%, #1a0a12 0 42%, #4a3040 44% 52%, transparent 55%) left / calc(14px * var(--t, 1)) 100% no-repeat,
-      radial-gradient(circle at 50% 62%, #1a0a12 0 42%, #4a3040 44% 52%, transparent 55%) right / calc(14px * var(--t, 1)) 100% no-repeat,
-      linear-gradient(#2a1020, #2a1020) left / calc(14px * var(--t, 1)) 4px no-repeat,
-      linear-gradient(#2a1020, #2a1020) right / calc(14px * var(--t, 1)) 4px no-repeat;
-  }
-  /* three colours in a fixed rhythm: plum, dusty rose, light rose. --leather = the tag around the text */
-  .bag:nth-child(3n+1) { --bag: #5b2a45; --leather: #d9a2b6; }
-  .bag:nth-child(3n+2) { --bag: #c4879f; --leather: #7a2347; }
-  .bag:nth-child(3n)   { --bag: #ebc4d2; --leather: #9b2c58; }
-  .bag.active { transform: translateY(-10px); box-shadow: inset 0 2px 1px rgba(255,255,255,.35), inset 0 -3px 2px rgba(0,0,0,.18), 0 30px 26px -16px rgba(42,16,32,.6); }
+  /* three colours in a fixed rhythm: plum, dusty rose, light rose.
+     --ink = printed text, --hardware = handle and feet, --leather / --leather-ink = the small tag */
+  .bag:nth-child(3n+1) { --bag: #5b2a45; --ink: #fbeef3; --ink-soft: rgba(251,238,243,.72); --hardware: #3b1a2c; --leather: #e9b9c8; --leather-ink: #2a1020; }
+  .bag:nth-child(3n+2) { --bag: #c4879f; --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
+  .bag:nth-child(3n)   { --bag: #ebc4d2; --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
+  .bag:nth-child(3n):not(.active) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -2px 3px rgba(0,0,0,.08), inset 0 0 0 1px rgba(155,44,88,.14), 0 18px 20px -14px rgba(42,16,32,.5); }
+  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -2px 3px rgba(0,0,0,.12), 0 28px 24px -16px rgba(42,16,32,.55); }
 
-  /* leather tag on a strap that loops over the handle; it swings from the handle when you point at the bag */
-  .tag-swing {
-    position: relative; z-index: 2; width: 58%; rotate: -1.5deg;
-    transform-origin: 50% calc(-1 * (var(--p) + 10px));
-    filter: drop-shadow(0 3px 3px rgba(42,16,32,.3));
+  /* the small leather tag: tied to the top edge on a short cord, lined up with the text; swings on hover */
+  .bag-tag {
+    position: absolute; left: calc(18px * var(--t, 1)); top: calc(10px * var(--t, 1)); z-index: 1;
+    padding: calc(5px * var(--t, 1)) calc(10px * var(--t, 1)) calc(5px * var(--t, 1)) calc(18px * var(--t, 1));
+    border-radius: 3px 5px 5px 3px; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.1)), var(--leather);
+    color: var(--leather-ink); font-size: max(0.6rem, calc(0.64rem * var(--t, 1))); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+    box-shadow: 0 3px 5px -2px rgba(42,16,32,.4), inset 0 1px 0 rgba(255,255,255,.25);
+    rotate: -3deg; transform-origin: calc(9px * var(--t, 1)) calc(-10px * var(--t, 1));
   }
-  .bag:nth-child(even) .tag-swing { rotate: 1.2deg; }
-  .tag-swing::before {                     /* the strap */
-    content: ""; position: absolute; left: 50%; width: calc(9px * var(--t, 1)); transform: translateX(-50%);
-    top: calc(-1 * (var(--p) + 13px * var(--t, 1))); height: calc(var(--p) + 13px * var(--t, 1) + 8px);
-    border-radius: 4px 4px 0 0;
-    background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(255,255,255,.18) 40%, rgba(0,0,0,.12)), var(--leather);
+  .bag:nth-child(even) .bag-tag { rotate: 2deg; }
+  .bag-tag::before {                       /* eyelet */
+    content: ""; position: absolute; left: calc(7px * var(--t, 1)); top: 50%; width: 5px; height: 5px; transform: translateY(-50%);
+    border-radius: 50%; background: var(--bag); box-shadow: 0 0 0 1.5px rgba(255,255,255,.55);
   }
-  .tag-leather {                           /* the leather around the window */
-    position: relative; padding: calc(15px * var(--t, 1)) calc(5px * var(--t, 1)) calc(5px * var(--t, 1)); border-radius: calc(10px * var(--t, 1)) calc(10px * var(--t, 1)) calc(7px * var(--t, 1)) calc(7px * var(--t, 1));
-    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(0,0,0,.14)), var(--leather);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.2);
+  .bag-tag::after {                        /* short cord up to the handle */
+    content: ""; position: absolute; left: calc(9px * var(--t, 1)); bottom: 50%; width: 1.5px; height: calc(10px * var(--t, 1) + 11px);
+    background: var(--hardware);
   }
-  .tag-leather::before {                   /* metal rivet where the strap is fixed */
-    content: ""; position: absolute; left: 50%; top: calc(5px * var(--t, 1)); width: 6px; height: 6px; transform: translateX(-50%);
-    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 15%, #c9b4bd 40%, #6f5562); z-index: 1;
-  }
-  .tag-card {                              /* the paper card behind a clear window */
-    position: relative; padding: calc(9px * var(--t, 1)) 8px calc(10px * var(--t, 1)); border-radius: calc(4px * var(--t, 1));
-    background: #fffaf7; color: var(--plum); text-align: center;
-    box-shadow: inset 0 2px 3px rgba(42,16,32,.22), inset 0 0 0 1px rgba(42,16,32,.08);   /* sunk into the leather */
-  }
-  .tag-card dt { font-size: max(0.6rem, calc(0.66rem * var(--t, 1))); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-  .tag-card dd { margin: 3px 0 0; font-weight: 700; font-size: calc(0.86rem * var(--t, 1)); line-height: 1.25; text-wrap: balance; }
-  .tag-card dd small { display: block; margin-top: 2px; font-size: 0.8em; font-weight: 600; color: var(--muted); }   /* second line */
+
+  /* the text, printed on the shell */
+  .bag-text { margin: 0; font-weight: 700; font-size: calc(0.95rem * var(--t, 1)); line-height: 1.28; letter-spacing: -0.005em; text-wrap: balance; }
+  .bag-text small { display: block; margin-top: 3px; font-size: 0.82em; font-weight: 600; color: var(--ink-soft); }   /* second line */
 
   .belt {
     height: 18px; margin: -1px 0 0; border-radius: 9px;
@@ -620,7 +596,7 @@
     .reveal.in .bag.active { transform: translateY(-10px); }
     .scroll-cue svg { animation: nudge 1.8s ease-in-out infinite; }
     /* suitcases: the tag swings when you point at a bag */
-    .bag:hover .tag-swing { animation: sway 1.2s ease-in-out; }
+    .bag:hover .bag-tag { animation: sway 1.2s ease-in-out; }
     @keyframes sway { 20% { transform: rotate(5deg); } 45% { transform: rotate(-3.5deg); } 70% { transform: rotate(1.5deg); } 100% { transform: none; } }
     @keyframes nudge { 50% { transform: translateY(3px); } }
     .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
@@ -1340,15 +1316,13 @@ function renderAbout(s) {
     const bag = el("div", { class: `bag bag-${b.size || "md"}` });
     bag.style.setProperty("--i", i);
     const [main, ...extra] = s[b.key].split(/\n+/);
-    const dd = el("dd", {}, main);
+    const dd = el("dd", { class: "bag-text" }, main);
     if (extra.length) dd.append(el("small", {}, extra.join(" ")));
-    const tag = el("div", { class: "tag-card" });
-    tag.append(el("dt", {}, b.label || b.key), dd);
-    const leather = el("div", { class: "tag-leather" });
-    leather.append(tag);
-    const swing = el("div", { class: "tag-swing" });   // the tag swings on hover
-    swing.append(leather);
-    bag.append(el("span", { class: "bag-handle", "aria-hidden": "true" }), el("span", { class: "bag-wheels", "aria-hidden": "true" }), swing);
+    bag.append(
+      el("span", { class: "bag-handle", "aria-hidden": "true" }),
+      el("span", { class: "bag-feet", "aria-hidden": "true" }),
+      el("dt", { class: "bag-tag" }, b.label || b.key),   // the small leather tag (swings on hover)
+      dd);
     bags.append(bag);
   });
   updateActiveBag();
