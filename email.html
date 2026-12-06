@@ -18,7 +18,8 @@
   [HTML-STEPS]  how to use it
   [JS-COPY]     the Copy button (copies it as rich text, link included)
 
-  To change the picture: replace email/boarding-pass.jpg (1200 px wide).
+  To change the picture: edit email/boarding-pass-template.html, render it at 2x (1200 px wide,
+  transparent corners) and save it as email/boarding-pass.png.
   To change where it links: edit SITE_URL in [JS-COPY] and the two hrefs in [HTML-SNIPPET].
   =====================================================================
 -->
@@ -49,7 +50,7 @@
   <!-- [HTML-SNIPPET]  everything inside #snippet is what gets copied -->
   <div class="snippet-box">
     <div id="snippet">
-      <a href="https://laurathansky.github.io/" style="text-decoration:none;border:0;display:inline-block"><img src="https://laurathansky.github.io/email/boarding-pass.jpg" width="600" style="width:100%;max-width:600px;height:auto;border:0;display:block;border-radius:12px" alt="Laura Thansky – boarding pass: looking for an unpaid 3-month internship in PR or marketing from August 2027. Click to open my interactive CV."></a>
+      <a href="https://laurathansky.github.io/" style="text-decoration:none;border:0;display:inline-block"><img src="https://laurathansky.github.io/email/boarding-pass.png" width="600" style="width:100%;max-width:600px;height:auto;border:0;display:block" alt="Laura Thansky – boarding pass: looking for an unpaid 3-month internship in PR or marketing from August 2027. Click to open my interactive CV."></a>
       <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:14px;color:#6b5562">Can't see the picture? <a href="https://laurathansky.github.io/" style="color:#9b2c58;font-weight:bold">Open my interactive CV</a></p>
     </div>
   </div>

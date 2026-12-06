@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Source of email/boarding-pass.png. Render #card at 2x with a transparent background
+     and set --ty on .pass to the tear line's offsetTop (it places the side notches). -->
+<style>
+  /* email image: a wallet-style boarding pass, 600 px wide (rendered at 2x) */
+  :root { --plum: #2a1020; --card: #34142a; --rose: #e9b9c8; --cream: #fbf3f6; --soft: rgba(251,243,246,.58); --line: rgba(251,243,246,.16); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: transparent; font-family: "Overpass", Arial, sans-serif; }
+  #card { width: 600px; padding: 0; background: transparent; }
+  .pass { position: relative; background: var(--card); color: var(--cream); border-radius: 22px; overflow: hidden;
+    -webkit-mask: radial-gradient(circle 11px at 0 var(--ty), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--ty), #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 11px at 0 var(--ty), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--ty), #0000 98%, #000) right / 51% 100% no-repeat; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 26px 32px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+  .brand svg { width: 18px; height: 18px; color: var(--rose); }
+  .flight { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--soft); text-transform: uppercase; }
+  .route { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 18px; padding: 30px 32px 4px; }
+  .code { font-size: 64px; font-weight: 900; line-height: .9; letter-spacing: -0.03em; }
+  .code.to { color: var(--rose); text-align: right; }
+  .path { position: relative; height: 2px; margin-bottom: 24px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); }
+  .path svg { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%) rotate(90deg); color: var(--rose); background: var(--card); padding: 0 2px; }
+  .cities { display: flex; justify-content: space-between; padding: 0 32px; font-size: 14px; color: var(--soft); font-weight: 600; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 28px 32px 28px; }
+  .fields dt { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+  .fields dd { margin: 4px 0 0; font-size: 19px; font-weight: 700; }
+  .tear { position: relative; height: 0; border-top: 2px dashed var(--line); margin: 0 22px; }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 32px 26px; }
+  .foot p { font-size: 15px; line-height: 1.35; color: var(--cream); font-weight: 600; max-width: 330px; }
+  .open { font-size: 15px; font-weight: 800; color: var(--rose); white-space: nowrap; border-bottom: 1.5px solid var(--rose); padding-bottom: 2px; }
+</style></head>
+<body>
+<div id="card">
+  <div class="pass">
+    <div class="top">
+      <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Laura Thansky</div>
+      <div class="flight">Flight LT0827</div>
+    </div>
+    <div class="route">
+      <div class="code">CPH</div>
+      <div class="path"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+      <div class="code to">YOU?</div>
+    </div>
+    <div class="cities"><span>Copenhagen</span><span>Your team, ideally abroad</span></div>
+    <dl class="fields">
+      <div><dt>Departs</dt><dd>Aug 2027</dd></div>
+      <div><dt>Duration</dt><dd>3 months</dd></div>
+      <div><dt>Class</dt><dd>Intern</dd></div>
+    </dl>
+    <div class="tear"></div>
+    <div class="foot">
+      <p>Unpaid internship in PR or marketing</p>
+      <span class="open">View my interactive CV</span>
+    </div>
+  </div>
+</div>
+</body></html>
