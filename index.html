@@ -18,7 +18,7 @@
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
   [CSS-06 BOARD]         the airport departure board (split-flap tiles)
-  [CSS-07 LANDING MORE]  baggage claim carousel (my facts as suitcases), about
+  [CSS-07 LANDING MORE]  "My baggage": my facts as suitcases you browse with the mouse, about
   [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
@@ -45,6 +45,7 @@
   [JS-10 ABOUT]          fills in name, the suitcases, about text, contact
   [JS-11 TRACKER]        skills list, project groups and cards
   [JS-12 START]          runs everything
+  [JS-14 BAGGAGE]        mouse position picks the suitcase; reveal on scroll
   [JS-13 GLASS LIGHT]    the soft light on glass that follows the cursor
   =====================================================================
 -->
@@ -133,10 +134,22 @@
   /* =====================================================================
      [CSS-04 HERO]
      ===================================================================== */
+  /* The hero fills exactly one screen: text and ticket on the left, board on the right,
+     both columns start and end on the same lines. A small cue at the bottom points to My baggage. */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: clamp(24px, 3.5vw, 52px); padding: clamp(18px, 3vh, 32px) 0 24px; align-items: stretch;
+    display: flex; flex-direction: column;
+    min-height: calc(100svh - var(--header-h) - 24px); padding: clamp(18px, 3vh, 32px) 0 10px;
   }
+  .hero-grid {                       /* centred in the screen at its natural height */
+    margin: auto 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(24px, 3.5vw, 52px); align-items: stretch;
+  }
+  .scroll-cue {
+    align-self: center; margin-top: 14px; display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 0.9rem; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px;
+  }
+  .scroll-cue:hover { color: var(--plum); background: var(--glass); }
+  .scroll-cue svg { width: 16px; height: 16px; }
   .hero-text { display: flex; flex-direction: column; }
   .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(3rem, 5.4vw, 5.6rem); margin: 0 0 8px; }
   .headline { font-size: clamp(1.02rem, 1.3vw, 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 16px; }
@@ -259,11 +272,13 @@
   .board-foot { margin-top: auto; padding-top: 8px; font-size: 0.85rem; color: rgba(255,255,255,.65); }
 
   /* =====================================================================
-     [CSS-07 LANDING MORE]  baggage claim: each fact is a suitcase on a moving belt
-     The bags are drawn several times in a row so the belt can loop without a gap.
+     [CSS-07 LANDING MORE]  "My baggage": one hard-shell suitcase per fact.
+     The row is wider than the screen; where the mouse is across the band
+     decides which suitcase is in front ([JS-14]). Touch, trackpad and
+     arrow keys scroll it too.
      ===================================================================== */
-  .claim { margin: 4px 0 28px; }
-  .claim-head { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
+  .claim { margin: 8px 0 28px; scroll-margin-top: calc(var(--header-h) + 28px); }
+  .claim-head { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; }
   .claim-sign {
     display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 9px;
     background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
@@ -271,60 +286,63 @@
   .claim-sign svg { width: 20px; height: 20px; }
   .claim-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
 
-  .carousel {
-    --copies: 4;
-    display: flex; width: max-content; margin: 0; padding: 22px 0 0;
-    animation: belt-move 80s linear infinite;
+  .baggage-window {
+    overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
-  .claim:hover .carousel, .claim:focus-within .carousel { animation-play-state: paused; }
-  .claim { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-  @keyframes belt-move { to { transform: translateX(calc(-100% / var(--copies))); } }
+  .baggage-window::-webkit-scrollbar { display: none; }
+  .carousel { display: flex; width: max-content; margin: 0; padding: 0 3vw; }
 
-  /* one suitcase */
+  /* one hard-shell suitcase: muted colours, fine grooves, metal handle */
   .bag {
-    position: relative; flex: none; width: 300px; min-height: 150px; margin: 0 28px 0 0;
-    padding: 18px 16px 20px; border-radius: 20px;
+    position: relative; flex: none; width: 340px; min-height: 160px; margin: 0 26px 0 0;
+    padding: 24px 20px 26px; border-radius: 16px;
     background:
-      repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.22) 46px 49px),
-      var(--bag, var(--rose));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -6px 0 rgba(0,0,0,.08), 0 10px 18px -12px rgba(42,16,32,.55);
+      linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.08)),
+      repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.10) 22px 23px, rgba(0,0,0,.08) 23px 24px),
+      var(--bag);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.14), 0 14px 22px -14px rgba(42,16,32,.65);
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
   .bag::before { /* handle */
-    content: ""; position: absolute; top: -15px; left: 50%; width: 64px; height: 18px; transform: translateX(-50%);
-    border: 5px solid var(--bag-dark, #b9798f); border-bottom: 0; border-radius: 12px 12px 0 0;
+    content: ""; position: absolute; top: -13px; left: 50%; width: 76px; height: 15px; transform: translateX(-50%);
+    border: 4px solid var(--metal); border-bottom: 0; border-radius: 9px 9px 0 0;
   }
-  .bag::after { /* wheels */
-    content: ""; position: absolute; bottom: -7px; left: 26px; right: 26px; height: 10px;
-    background: radial-gradient(circle 5px at 5px 5px, var(--plum) 98%, transparent) left / 10px 10px no-repeat,
-                radial-gradient(circle 5px at 5px 5px, var(--plum) 98%, transparent) right / 10px 10px no-repeat;
+  .bag::after { /* two small wheels */
+    content: ""; position: absolute; bottom: -6px; left: 30px; right: 30px; height: 8px;
+    background: radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) left / 8px 8px no-repeat,
+                radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) right / 8px 8px no-repeat;
   }
-  .bag:nth-child(4n+1) { --bag: #eab8c8; --bag-dark: #b87d92; }
-  .bag:nth-child(4n+2) { --bag: #b5466f; --bag-dark: #7d2448; }
-  .bag:nth-child(4n+3) { --bag: #cbb3e8; --bag-dark: #8f73b6; }
-  .bag:nth-child(4n+4) { --bag: #f6c6b4; --bag-dark: #c88a74; }
-  /* the luggage tag with the text */
+  .bag:nth-child(5n+1) { --bag: #4a2338; --metal: #b9a7b1; }   /* plum */
+  .bag:nth-child(5n+2) { --bag: #c79aa8; --metal: #8d6b78; }   /* dusty rose */
+  .bag:nth-child(5n+3) { --bag: #d8cbc3; --metal: #8f8079; }   /* greige */
+  .bag:nth-child(5n+4) { --bag: #8a6175; --metal: #d2c2ca; }   /* mauve */
+  .bag:nth-child(5n+5) { --bag: #8a2f55; --metal: #d9b6c3; }   /* berry */
+  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.14), 0 26px 30px -16px rgba(42,16,32,.7); }
+
+  /* the paper luggage tag with the text */
   .tag-card {
-    position: relative; background: rgba(255,255,255,.94); border-radius: 10px; padding: 10px 14px 12px 28px;
-    box-shadow: 0 2px 6px rgba(42,16,32,.15); transform: rotate(-1.5deg);
+    position: relative; padding: 11px 16px 13px 32px; background: #f8f1ec; color: var(--plum);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    border-radius: 0 6px 6px 0; transform: rotate(-1deg);
   }
-  .bag:nth-child(even) .tag-card { transform: rotate(1.2deg); }
-  .tag-card::before { /* the hole in the tag */
-    content: ""; position: absolute; left: 10px; top: 14px; width: 9px; height: 9px; border-radius: 50%;
-    background: var(--bag); box-shadow: inset 0 0 0 2px rgba(42,16,32,.25);
+  .bag:nth-child(even) .tag-card { transform: rotate(0.8deg); }
+  .tag-card::before { /* the hole */
+    content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--bag); box-shadow: inset 0 0 0 1.5px rgba(42,16,32,.3);
   }
-  .tag-card dt { font-size: 0.72rem; font-weight: 800; color: var(--berry); }
-  .tag-card dd { margin: 1px 0 0; font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+  .tag-card dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .tag-card dd { margin: 2px 0 0; font-weight: 700; font-size: 0.97rem; line-height: 1.3; }
 
   .belt {
-    height: 20px; margin: -2px 0 0; border-radius: 10px;
+    height: 18px; margin: -1px 0 0; border-radius: 9px;
     background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 2px, transparent 2px 38px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 2px, transparent 2px 38px),
       linear-gradient(180deg, #4a2038, var(--plum));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 18px -10px rgba(42,16,32,.6);
-    animation: belt-slats 1.9s linear infinite;
+    background-position: calc(var(--belt-x, 0) * -1px) 0, 0 0;   /* slats move with the bags */
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -10px rgba(42,16,32,.6);
   }
-  .claim:hover .belt { animation-play-state: paused; }
-  @keyframes belt-slats { to { background-position: -40px 0, 0 0; } }
 
   .about { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 28px 32px 30px; margin: 0 0 48px; }
   .about-text { white-space: pre-line; columns: 2 34ch; column-gap: 40px; margin: 0 0 14px; }
@@ -425,7 +443,7 @@
     .skills-panel { position: static; }
   }
   @media (max-width: 960px) {
-    .hero, .contact-grid, .about { grid-template-columns: 1fr; }
+    .hero-grid, .contact-grid, .about { grid-template-columns: 1fr; }
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
@@ -448,12 +466,10 @@
     .flaps { gap: 1px; }
     .board-table th:last-child, .board-table td:last-child { display: none; }
     .board-table td.b-dest { border-radius: 0 10px 10px 0; }
-    /* phones: the bags sit in a row you can swipe, no moving belt */
-    .claim { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
-    .carousel { animation: none; }
-    .bag { width: 250px; scroll-snap-align: start; }
-    .bag.dup { display: none; }
-    .belt { animation: none; }
+    /* phones: swipe through the bags */
+    .baggage-window { scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; }
+    .bag { width: 260px; scroll-snap-align: center; }
+    .hero { min-height: 0; }
     .cv { padding: 4px 18px; }
     .cv-section { grid-template-columns: 1fr; gap: 8px; }
     .cv-when { margin-left: 0; width: 100%; }
@@ -464,13 +480,15 @@
   /* =====================================================================
      [CSS-13 MOTION]
      ===================================================================== */
-  @media (prefers-reduced-motion: reduce) {
-    .carousel { animation: none; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px 24px; }
-    .bag { width: auto; margin: 0; }
-    .bag.dup { display: none; }
-    .belt { animation: none; }
-  }
   @media (prefers-reduced-motion: no-preference) {
+    /* My baggage: the bags drop onto the belt one by one when it scrolls into view */
+    .reveal .claim-head { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease; }
+    .reveal .bag { opacity: 0; transform: translateY(-46px); }
+    .reveal.in .claim-head { opacity: 1; transform: none; }
+    .reveal.in .bag { opacity: 1; transform: none; transition: opacity 420ms ease calc(var(--i) * 110ms + 150ms), transform 620ms cubic-bezier(.3,1.35,.5,1) calc(var(--i) * 110ms + 150ms), box-shadow 260ms ease; }
+    .reveal.in .bag.active { transform: translateY(-10px); }
+    .scroll-cue svg { animation: nudge 1.8s ease-in-out infinite; }
+    @keyframes nudge { 50% { transform: translateY(3px); } }
     .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .pill-dot { animation: pulse 2.4s ease-in-out infinite; }
@@ -581,6 +599,7 @@
   <section class="panel" id="about" aria-labelledby="name">
     <div class="wrap">
       <div class="hero">
+        <div class="hero-grid">
         <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
           <p class="headline" id="headline">Marketing and PR student in Copenhagen</p>
@@ -635,18 +654,26 @@
             <tbody id="board-rows"></tbody>
           </table>
         </div>
+        </div>
+
+        <a class="scroll-cue" href="#baggage" id="scroll-cue">
+          My baggage
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </a>
       </div>
 
-      <section class="claim" aria-labelledby="claim-title">
+      <section class="claim reveal" id="baggage" aria-labelledby="claim-title">
         <div class="claim-head">
           <span class="claim-sign" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
             Baggage claim
           </span>
-          <h2 class="claim-title" id="claim-title">What I'm bringing</h2>
+          <h2 class="claim-title" id="claim-title">My baggage</h2>
         </div>
-        <dl class="carousel" id="bags"></dl>
-        <div class="belt" aria-hidden="true"></div>
+        <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="My baggage. Move the mouse or scroll sideways to see each suitcase.">
+          <dl class="carousel" id="bags"></dl>
+        </div>
+        <div class="belt" id="belt" aria-hidden="true"></div>
       </section>
 
       <section class="about glass" aria-labelledby="about-title">
@@ -796,8 +823,8 @@ const INSTITUTIONS = {
   Personal: { label: "Personal projects", about: "Built in my own time", color: "var(--berry)" }
 };
 
-// Facts in the strip under the hero (read from the sheet, in this order).
-const NOW_KEYS = ["Working", "Studying", "Exchange", "Languages"];
+// One suitcase per fact in "My baggage" (read from the sheet, in this order).
+const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "Languages"];
 
 /* =======================================================================
    [JS-02 BOARD DATA]  newest at the top
@@ -1092,20 +1119,18 @@ function renderAbout(s) {
   if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; document.title = s["Name"]; }
   if (s["Headline"]) $("headline").textContent = s["Headline"];
   if (s["About"]) $("about-text").textContent = s["About"];
-  // Baggage claim: one suitcase per fact, drawn 4 times so the belt loops seamlessly.
-  // Only the first set is read by screen readers; the copies are decoration.
+  // My baggage: one suitcase per fact
   const bags = $("bags");
   bags.replaceChildren();
-  const facts = NOW_KEYS.filter(k => s[k]);
-  for (let copy = 0; copy < 4; copy++) {
-    facts.forEach(k => {
-      const bag = el("div", copy ? { class: "bag dup", "aria-hidden": "true" } : { class: "bag" });
-      const tag = el("div", { class: "tag-card" });
-      tag.append(el("dt", {}, k), el("dd", {}, s[k]));
-      bag.append(tag);
-      bags.append(bag);
-    });
-  }
+  NOW_KEYS.filter(k => s[k]).forEach((k, i) => {
+    const bag = el("div", { class: "bag" });
+    bag.style.setProperty("--i", i);
+    const tag = el("div", { class: "tag-card" });
+    tag.append(el("dt", {}, k), el("dd", {}, s[k]));
+    bag.append(tag);
+    bags.append(bag);
+  });
+  updateActiveBag();
 }
 function renderContact(s) {
   if (s["Email"]) EMAIL = s["Email"];
@@ -1254,6 +1279,60 @@ async function load() {
   }
 }
 load();
+
+/* =======================================================================
+   [JS-14 BAGGAGE]
+   Mouse: its position across the band picks the suitcase (left edge = first,
+   right edge = last), and the row glides there. Touch, trackpad and arrow
+   keys scroll normally. The suitcase nearest the mouse (or the middle) lifts.
+   ======================================================================= */
+const win = $("baggage-window");
+let bagTarget = 0, bagPointerX = null, bagAnimating = false;
+
+function updateActiveBag() {
+  const r = win.getBoundingClientRect();
+  const x = bagPointerX ?? r.left + r.width / 2;
+  let best = null, bestDist = Infinity;
+  win.querySelectorAll(".bag").forEach(b => {
+    const br = b.getBoundingClientRect();
+    const d = Math.abs(br.left + br.width / 2 - x);
+    if (d < bestDist) { bestDist = d; best = b; }
+  });
+  win.querySelectorAll(".bag").forEach(b => b.classList.toggle("active", b === best));
+  $("belt").style.setProperty("--belt-x", win.scrollLeft);
+}
+
+function glide() {
+  const diff = bagTarget - win.scrollLeft;
+  if (Math.abs(diff) < 0.5) { win.scrollLeft = bagTarget; bagAnimating = false; updateActiveBag(); return; }
+  win.scrollLeft += diff * 0.12;
+  updateActiveBag();
+  requestAnimationFrame(glide);
+}
+
+win.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const r = win.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (e.clientX - r.left - r.width * 0.12) / (r.width * 0.76)));
+  bagTarget = ratio * (win.scrollWidth - win.clientWidth);
+  bagPointerX = e.clientX;
+  if (reducedMotion) { win.scrollLeft = bagTarget; updateActiveBag(); }
+  else if (!bagAnimating) { bagAnimating = true; requestAnimationFrame(glide); }
+});
+win.addEventListener("pointerleave", () => { bagPointerX = null; updateActiveBag(); });
+win.addEventListener("scroll", () => { if (!bagAnimating) updateActiveBag(); }, { passive: true });
+
+// The "My baggage" cue under the hero scrolls down to the band (without changing tabs)
+$("scroll-cue").addEventListener("click", e => {
+  e.preventDefault();
+  $("baggage").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+});
+
+// Reveal: the bags drop onto the belt the first time it scrolls into view
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealObserver.unobserve(en.target); } });
+}, { threshold: 0.35 });
+document.querySelectorAll(".reveal").forEach(n => revealObserver.observe(n));
 
 /* =======================================================================
    [JS-13 GLASS LIGHT]  moves the soft light on the glass under the cursor
