@@ -394,6 +394,7 @@
   .group-title { font-size: 1.25rem; font-weight: 900; color: var(--inst, var(--plum)); }
   .group-about { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
   .group-count { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+  .group-note { width: 100%; color: var(--muted); font-size: 0.88rem; font-style: italic; }
   .projects { list-style: none; margin: 0; padding: 0; columns: 330px 3; column-gap: 16px; }   /* up to 3 columns on wide screens */
   .project { break-inside: avoid; margin: 0 0 16px; padding: 22px 22px 20px; }
   .meta { font-size: 0.88rem; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
@@ -833,7 +834,8 @@ const EMAIL_OPTIONS = [
 
 // Projects are grouped by place, in this order. "about" is the line under each group heading.
 const INSTITUTIONS = {
-  ECCO: { label: "ECCO", about: "Student Assistant, PR & Communications", color: "var(--ecco)" },
+  ECCO: { label: "ECCO", about: "Student Assistant, PR & Communications", color: "var(--ecco)",
+          note: "Work projects are described in general terms. No internal or confidential information is shared." },
   EK: { label: "EK", about: "Marketing economics, school projects", color: "var(--ek)" },
   AAU: { label: "Aalborg University", about: "Medialogy, school projects", color: "var(--aau)" },
   Personal: { label: "Personal projects", about: "Built in my own time", color: "var(--berry)" }
@@ -1254,6 +1256,7 @@ function renderProjectList() {
     head.append(el("h3", { class: "group-title" }, info.label));
     if (info.about) head.append(el("span", { class: "group-about" }, info.about));
     head.append(el("span", { class: "group-count" }, `${items.length} ${items.length === 1 ? "project" : "projects"}`));
+    if (info.note) head.append(el("p", { class: "group-note" }, info.note));   // e.g. the confidentiality note for work projects
     const list = el("ul", { class: "projects" });
     items.forEach(p => list.append(projectCard(p)));
     group.append(head, list);
