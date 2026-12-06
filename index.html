@@ -25,6 +25,7 @@
   [CSS-11 FOOTER]
   [CSS-12 SMALL SCREENS]
   [CSS-13 MOTION]        animations (switched off for reduced motion)
+  [CSS-15 THEMES]        other colour palettes to preview with ?theme=
   [CSS-14 LIQUID GLASS]  glass panels, background colour fields, light sheen
   [CSS-15 EMAIL POPUP]   the email popup with copy, Gmail, Outlook
 
@@ -50,6 +51,7 @@
   [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
   [JS-16 TEAR-OFF STUB]  pull (or click) the stub off the pass to open the email popup
   [JS-17 CARD HINTS]     hovering a card on Home lights up its tab in the nav bar
+  [JS-18 THEMES]         ?theme=bordeaux / champagne / ink previews another palette
   =====================================================================
 -->
 <style>
@@ -64,7 +66,7 @@
     --plum: #2a1020;        /* deep plum: text and the board */
     --muted: #6b5562;
     --rule: #ecdde3;
-    --ecco: #2a1020;
+    --ecco: var(--plum);
     --ek: #3f56a6;
     --aau: #b5562f;
     --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
@@ -75,12 +77,27 @@
     --radius: 24px;
     /* liquid glass */
     --bg: #fbf0f4;
+    --berry-2: #b23a6a;     /* lighter accent: top of buttons, the email popup band */
+    --berry-3: #8c244e;     /* darker accent: bottom of buttons */
+    --berry-hover: #962855;
+    --shadow: #5a1437;      /* tint of soft shadows */
+    --field-a: #f3a6c0;     /* background colour fields */
+    --field-b: #c4a8e8;
+    --field-c: #ffcfbe;
+    --board-ink: #f6cdda;   /* letters and times on the Departures board */
+    --flap-top: #3d1830; --flap-bot: #2c0f21; --flap-blank-top: #33142a; --flap-blank-bot: #260d1d;
+    --flap-next-top: #fbe0e9; --flap-next-bot: #efc3d1;
+    --belt-top: #4a2038;
+    --bag-1: #5b2a45; --bag-1-hw: #3b1a2c;   /* suitcases: colour and handle/feet */
+    --bag-2: #ba7692; --bag-2-hw: #8f5670;
+    --bag-3: #e2a0ba; --bag-3-hw: #b07790;
+    --bag-ink-light: #fbeef3;
     --glass: rgba(255, 255, 255, 0.42);
     --glass-hover: rgba(255, 255, 255, 0.66);
     --glass-edge: rgba(255, 255, 255, 0.78);
     --glass-blur: blur(22px) saturate(175%);
-    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 14px 40px -16px rgba(90,20,55,.28);
-    --glass-dark: rgba(42, 16, 32, 0.78);
+    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 14px 40px -16px color-mix(in srgb, var(--shadow) 28%, transparent);
+    --glass-dark: color-mix(in srgb, var(--plum) 78%, transparent);
   }
 
   /* =====================================================================
@@ -111,10 +128,10 @@
   .btn:hover { background: var(--glass-hover); transform: translateY(-1px); }
   .btn-main {
     color: var(--paper); border-color: rgba(255,255,255,.35);
-    background: linear-gradient(180deg, rgba(178,58,106,.95), rgba(140,36,78,.95));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 28px -10px rgba(155,44,88,.6);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--berry-2) 95%, transparent), color-mix(in srgb, var(--berry-3) 95%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 28px -10px color-mix(in srgb, var(--berry) 60%, transparent);
   }
-  .btn-main:hover { background: linear-gradient(180deg, rgba(150,40,85,.98), rgba(42,16,32,.95)); }
+  .btn-main:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--berry-hover) 98%, transparent), color-mix(in srgb, var(--plum) 95%, transparent)); }
   .text-link { font-weight: 800; color: var(--berry); }
 
   /* =====================================================================
@@ -134,7 +151,7 @@
     font-weight: 800; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px;
   }
   .pill:hover { background: var(--berry); color: var(--paper); }
-  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; box-shadow: 0 0 0 3px rgba(233,185,200,.25); }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 25%, transparent); }
   .pill .short { display: none; }
 
   /* =====================================================================
@@ -214,10 +231,10 @@
   }
 
   /* the tear-off stub */
-  .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); padding: var(--pad) clamp(14px, 1.4vw, 20px); display: flex; flex-direction: column; }
+  .pass-stub { border-left: 2px dashed color-mix(in srgb, var(--plum) 25%, transparent); padding: var(--pad) clamp(14px, 1.4vw, 20px); display: flex; flex-direction: column; }
   .stub-plane { flex: none; width: clamp(30px, 4.6vh, 42px); height: auto; color: var(--berry); align-self: center; transform: rotate(45deg); }
   .stub-route { margin: 6px 0 0; text-align: center; font-weight: 700; font-size: 1.12em; letter-spacing: 0.04em; color: var(--plum); }
-  .stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-top: clamp(10px, 2vh, 18px); padding-top: clamp(10px, 2vh, 16px); border-top: 1px solid rgba(42,16,32,.12); }
+  .stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-top: clamp(10px, 2vh, 18px); padding-top: clamp(10px, 2vh, 16px); border-top: 1px solid color-mix(in srgb, var(--plum) 12%, transparent); }
 
   /* tear-off: grab the stub and pull it away ([JS-16]). The scissors sit on the perforation. */
   .pass { clip-path: inset(0 round var(--radius)); transition: transform .6s cubic-bezier(.2, .8, .2, 1), clip-path .35s ease; }
@@ -233,7 +250,7 @@
   .pass:hover .scissors, .pass:focus-within .scissors { opacity: 1; }
   .pass-stub.stub-torn {             /* the copy of the stub that flies away */
     position: fixed; transition: none; z-index: 60; margin: 0; pointer-events: none; will-change: transform;
-    box-shadow: 0 18px 40px rgba(42,16,32,.22);
+    box-shadow: 0 18px 40px color-mix(in srgb, var(--plum) 22%, transparent);
   }
 
   /* [CSS-05b EMAIL-CTA]  handwritten note + the three email buttons under the pass */
@@ -259,7 +276,7 @@
   /* pink band at the top of the email popup ([HTML-07]) */
   .pass-band {
     display: flex; align-items: center; gap: 10px; padding: 9px 22px;
-    background: linear-gradient(90deg, rgba(155,44,88,.96), rgba(186,66,114,.9)); color: var(--paper);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--berry) 96%, transparent), color-mix(in srgb, var(--berry-2) 90%, transparent)); color: var(--paper);
     font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
   }
   .pass-band svg { width: 18px; height: 18px; flex: none; }
@@ -277,7 +294,7 @@
     color: var(--paper); border-radius: var(--radius); padding: 20px 20px 14px; display: flex; flex-direction: column;
     background: var(--glass-dark); border: 1px solid rgba(255,255,255,.16);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 24px 60px -20px rgba(42,16,32,.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 24px 60px -20px color-mix(in srgb, var(--plum) 60%, transparent);
   }
   .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(6px, 1.2vh, 12px); }
   .board-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--rose); display: grid; place-items: center; flex: none; }
@@ -291,7 +308,7 @@
   .board-table td { padding: clamp(4px, 0.8vh, 7px) 8px clamp(4px, 0.8vh, 7px) 10px; background: rgba(0,0,0,.22); vertical-align: middle; }
   .board-table td:first-child { border-radius: 10px 0 0 10px; }
   .board-table td:last-child { border-radius: 0 10px 10px 0; }
-  .b-time { font-family: var(--mono); font-weight: 600; white-space: nowrap; color: #f6cdda; font-size: 0.95rem; }
+  .b-time { font-family: var(--mono); font-weight: 600; white-space: nowrap; color: var(--board-ink); font-size: 0.95rem; }
   .b-dest { white-space: nowrap; }
   .b-note { display: block; font-size: 0.78rem; color: rgba(255,255,255,.6); margin-top: 4px; white-space: normal; }
 
@@ -300,32 +317,32 @@
   .flap {
     position: relative; display: inline-grid; place-items: center;
     width: 1.42em; height: 1.7em; border-radius: 4px;
-    font-family: var(--mono); font-weight: 600; font-size: clamp(0.9rem, 1.1vw, 1.05rem); line-height: 1; color: #f6cdda;
-    background: linear-gradient(180deg, #3d1830 0 49.5%, #2c0f21 50.5% 100%);
+    font-family: var(--mono); font-weight: 600; font-size: clamp(0.9rem, 1.1vw, 1.05rem); line-height: 1; color: var(--board-ink);
+    background: linear-gradient(180deg, var(--flap-top) 0 49.5%, var(--flap-bot) 50.5% 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 1px rgba(0,0,0,.5);
   }
   .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.65); }
-  .flap.blank { background: linear-gradient(180deg, #33142a 0 49.5%, #260d1d 50.5% 100%); }
+  .flap.blank { background: linear-gradient(180deg, var(--flap-blank-top) 0 49.5%, var(--flap-blank-bot) 50.5% 100%); }
   .flap.tick { animation: flap 90ms ease-in; }
   @keyframes flap { 0% { transform: rotateX(0); } 50% { transform: rotateX(80deg); } 100% { transform: rotateX(0); } }
 
   .status { font-family: var(--mono); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-  .status.boarding { color: var(--plum); background: #f6cdda; padding: 3px 8px; border-radius: 6px; }
+  .status.boarding { color: var(--plum); background: var(--board-ink); padding: 3px 8px; border-radius: 6px; }
   .status.confirmed { color: #9fe0c0; }
-  .status.current { color: #f6cdda; }
+  .status.current { color: var(--board-ink); }
   .status.departed { color: rgba(255,255,255,.45); }
 
   /* the next departure: the internship */
-  .board-table tr.next td { background: rgba(233,185,200,.2); padding-top: clamp(6px, 1.1vh, 10px); padding-bottom: clamp(6px, 1.1vh, 10px); }
-  .board-table tr.next .flap { color: var(--plum); background: linear-gradient(180deg, #fbe0e9 0 49.5%, #efc3d1 50.5% 100%); }
-  .board-table tr.next .flap::after { background: rgba(42,16,32,.35); }
-  .board-table tr.next .b-note { color: #f6cdda; font-weight: 700; }
+  .board-table tr.next td { background: color-mix(in srgb, var(--rose) 20%, transparent); padding-top: clamp(6px, 1.1vh, 10px); padding-bottom: clamp(6px, 1.1vh, 10px); }
+  .board-table tr.next .flap { color: var(--plum); background: linear-gradient(180deg, var(--flap-next-top) 0 49.5%, var(--flap-next-bot) 50.5% 100%); }
+  .board-table tr.next .flap::after { background: color-mix(in srgb, var(--plum) 35%, transparent); }
+  .board-table tr.next .b-note { color: var(--board-ink); font-weight: 700; }
   .board-table tr.past td { opacity: .7; }
   /* hover / focus: the row lights up and shows its detail line ([JS-07]) */
   .board-table tbody tr { outline: none; }
   .board-table tbody tr td { transition: background-color .2s, opacity .2s; }
   .board-table tbody tr.open td { background: rgba(255,255,255,.1); opacity: 1; }
-  .board-table tbody tr.next.open td { background: rgba(233,185,200,.32); }
+  .board-table tbody tr.next.open td { background: color-mix(in srgb, var(--rose) 32%, transparent); }
   .board-table tbody tr:focus-visible td { box-shadow: inset 0 2px 0 var(--rose), inset 0 -2px 0 var(--rose); }
   .board-table tbody tr.open .b-note { color: #fff; }
   .board-table tr.next { cursor: pointer; }
@@ -377,7 +394,7 @@
       repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.05) 13px 14px, rgba(0,0,0,.05) 14px 15px), /* faint grooves */
       var(--tint);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 18px 22px -14px rgba(90,20,55,.45);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 18px 22px -14px color-mix(in srgb, var(--shadow) 45%, transparent);
     transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
   .bag::after {                            /* soft light under the cursor, like the other glass panels */
@@ -396,10 +413,10 @@
   }
   /* three tints in a fixed rhythm: plum, dusty rose, clear rose.
      --ink = printed text, --hardware = handle and feet, --leather / --leather-ink = the small tag */
-  .bag:nth-child(3n+1) { --tint: rgba(91,42,69,.9);    --ink: #fbeef3; --ink-soft: rgba(251,238,243,.75); --hardware: #3b1a2c; --leather: #e9b9c8; --leather-ink: #2a1020; }
-  .bag:nth-child(3n+2) { --tint: rgba(186,118,146,.82); --ink: #2a1020; --ink-soft: rgba(42,16,32,.68);    --hardware: #8f5670; --leather: #5b2a45; --leather-ink: #fbeef3; }
-  .bag:nth-child(3n)   { --tint: rgba(226,160,186,.86); --ink: #2a1020; --ink-soft: rgba(42,16,32,.66);    --hardware: #b07790; --leather: #9b2c58; --leather-ink: #fbeef3; }
-  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 28px 26px -16px rgba(90,20,55,.5); }
+  .bag:nth-child(3n+1) { --tint: color-mix(in srgb, var(--bag-1) 90%, transparent); --ink: var(--bag-ink-light); --ink-soft: color-mix(in srgb, var(--bag-ink-light) 75%, transparent); --hardware: var(--bag-1-hw); --leather: var(--rose); --leather-ink: var(--plum); }
+  .bag:nth-child(3n+2) { --tint: color-mix(in srgb, var(--bag-2) 82%, transparent); --ink: var(--plum); --ink-soft: color-mix(in srgb, var(--plum) 68%, transparent); --hardware: var(--bag-2-hw); --leather: var(--bag-1); --leather-ink: var(--bag-ink-light); }
+  .bag:nth-child(3n)   { --tint: color-mix(in srgb, var(--bag-3) 86%, transparent); --ink: var(--plum); --ink-soft: color-mix(in srgb, var(--plum) 66%, transparent); --hardware: var(--bag-3-hw); --leather: var(--berry); --leather-ink: var(--bag-ink-light); }
+  .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 28px 26px -16px color-mix(in srgb, var(--shadow) 50%, transparent); }
 
   /* the small leather tag: hangs from the middle of the handle on a short cord, swings on hover */
   .bag-tag {
@@ -407,13 +424,13 @@
     padding: calc(11px * var(--t, 1)) calc(11px * var(--t, 1)) calc(5px * var(--t, 1));
     border-radius: 5px; background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.1)), var(--leather);
     color: var(--leather-ink); font-size: max(0.6rem, calc(0.64rem * var(--t, 1))); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
-    box-shadow: 0 3px 5px -2px rgba(42,16,32,.4), inset 0 1px 0 rgba(255,255,255,.25);
+    box-shadow: 0 3px 5px -2px color-mix(in srgb, var(--plum) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
     rotate: -2.5deg; transform-origin: 50% calc(-12px * var(--t, 1) - 8px);
   }
   .bag:nth-child(even) .bag-tag { rotate: 2deg; }
   .bag-tag::before {                       /* eyelet at the top of the tag */
     content: ""; position: absolute; left: 50%; top: calc(5px * var(--t, 1)); width: 5px; height: 5px; transform: translateX(-50%);
-    border-radius: 50%; background: rgba(42,16,32,.35); box-shadow: 0 0 0 1.5px rgba(255,255,255,.6);
+    border-radius: 50%; background: color-mix(in srgb, var(--plum) 35%, transparent); box-shadow: 0 0 0 1.5px rgba(255,255,255,.6);
   }
   .bag-tag::after {                        /* short cord up to the handle */
     content: ""; position: absolute; left: 50%; margin-left: -0.75px; width: 1.5px;
@@ -429,9 +446,9 @@
     height: 18px; margin: -1px 0 0; border-radius: 9px;
     background:
       repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 2px, transparent 2px 38px),
-      linear-gradient(180deg, #4a2038, var(--plum));
+      linear-gradient(180deg, var(--belt-top), var(--plum));
     background-position: calc(var(--belt-x, 0) * -1px) 0, 0 0;   /* slats move with the bags */
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -10px rgba(42,16,32,.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -10px color-mix(in srgb, var(--plum) 60%, transparent);
   }
 
   /* About: heading on top, then the paragraphs split over two columns of about
@@ -443,7 +460,7 @@
   .card-text p { margin: 0; }
   .card-link { align-self: flex-start; }
   .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card is clickable */
-  .card:hover, .card:focus-within { transform: translateY(-4px); border-color: rgba(155,44,88,.35); }
+  .card:hover, .card:focus-within { transform: translateY(-4px); border-color: color-mix(in srgb, var(--berry) 35%, transparent); }
   .card:hover .card-link { color: var(--berry); }
   /* each paragraph from the sheet gets its own column, all starting at the same height */
   .section-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 6px; }
@@ -494,13 +511,13 @@
   .project h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 8px; }
   .project .brief { color: var(--muted); font-size: 0.92rem; margin: 0 0 6px; }
   .project .did { margin: 0 0 12px; }
-  .project .result { background: rgba(233,185,200,.45); border: 1px solid rgba(255,255,255,.7); padding: 8px 12px; border-radius: 12px; font-weight: 700; margin: -4px 0 12px; }
+  .project .result { background: color-mix(in srgb, var(--rose) 45%, transparent); border: 1px solid rgba(255,255,255,.7); padding: 8px 12px; border-radius: 12px; font-weight: 700; margin: -4px 0 12px; }
   .project-link { padding: 8px 14px; font-size: 0.9rem; margin: 0 0 12px; }
   .project-link .arrow { width: 14px; height: 14px; }
   .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
-  .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(155,44,88,.45); color: var(--berry); background: rgba(255,255,255,.55); cursor: pointer; }
+  .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--berry) 45%, transparent); color: var(--berry); background: rgba(255,255,255,.55); cursor: pointer; }
   .tag:hover, .tag.on { background: var(--berry); color: var(--paper); }
-  .empty { color: var(--muted); padding: 22px; border: 2px dashed rgba(155,44,88,.25); border-radius: var(--radius); }
+  .empty { color: var(--muted); padding: 22px; border: 2px dashed color-mix(in srgb, var(--berry) 25%, transparent); border-radius: var(--radius); }
 
   /* =====================================================================
      [CSS-09 CV]  laid out like my Word CV: section name on the left, content on the right
@@ -557,7 +574,7 @@
     .pass-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "passenger flight" "origin dest" "date stay" "seat seat"; }
     .seat { justify-self: start; }
     .barcode-v { display: none; }
-    .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.25); }
+    .pass-stub { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--plum) 25%, transparent); }
     .stub-plane, .stub-route, .scissors { display: none; }
     .stub { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; border: 0; }
     .stub-msg { grid-column: 1 / -1; }
@@ -608,7 +625,7 @@
     .pill-dot { animation: pulse 2.4s ease-in-out infinite; }
     .status.boarding { animation: blink 1.6s steps(1) infinite; }
     @keyframes blink { 50% { opacity: .55; } }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(233,185,200,0); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 6px transparent; } }
   }
 
   /* =====================================================================
@@ -634,10 +651,10 @@
   /* Colour fields behind the glass */
   .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
   .field { position: absolute; border-radius: 50%; }
-  .field-1 { width: 62vw; height: 62vw; left: -14vw; top: -22vw; background: radial-gradient(circle, rgba(243,166,192,.9), rgba(243,166,192,0) 68%); }
-  .field-2 { width: 52vw; height: 52vw; right: -16vw; top: -6vw; background: radial-gradient(circle, rgba(155,44,88,.42), rgba(155,44,88,0) 68%); }
-  .field-3 { width: 58vw; height: 58vw; left: 18vw; bottom: -30vw; background: radial-gradient(circle, rgba(196,168,232,.7), rgba(196,168,232,0) 68%); }
-  .field-4 { width: 36vw; height: 36vw; left: 40vw; top: 18vh; background: radial-gradient(circle, rgba(255,207,190,.75), rgba(255,207,190,0) 68%); }
+  .field-1 { width: 62vw; height: 62vw; left: -14vw; top: -22vw; background: radial-gradient(circle, color-mix(in srgb, var(--field-a) 90%, transparent), transparent 68%); }
+  .field-2 { width: 52vw; height: 52vw; right: -16vw; top: -6vw; background: radial-gradient(circle, color-mix(in srgb, var(--berry) 42%, transparent), transparent 68%); }
+  .field-3 { width: 58vw; height: 58vw; left: 18vw; bottom: -30vw; background: radial-gradient(circle, color-mix(in srgb, var(--field-b) 70%, transparent), transparent 68%); }
+  .field-4 { width: 36vw; height: 36vw; left: 40vw; top: 18vh; background: radial-gradient(circle, color-mix(in srgb, var(--field-c) 75%, transparent), transparent 68%); }
 
   @media (prefers-reduced-motion: no-preference) {
     .field-1 { animation: drift-a 26s ease-in-out infinite alternate; }
@@ -650,15 +667,15 @@
   /* Browsers without frosted glass get a solid, readable panel instead */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass, .project, .btn, .filter { background: rgba(255,255,255,.9); }
-    .board { background: rgba(42,16,32,.96); }
+    .board { background: color-mix(in srgb, var(--plum) 96%, transparent); }
   }
 
   /* =====================================================================
      [CSS-15 EMAIL POPUP]
      ===================================================================== */
   .mail-dialog { border: 0; padding: 0; background: transparent; width: min(500px, calc(100% - 32px)); color: var(--plum); }
-  .mail-dialog::backdrop { background: rgba(42,16,32,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .mail-card { border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.88); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px -20px rgba(42,16,32,.55); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .mail-dialog::backdrop { background: color-mix(in srgb, var(--plum) 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .mail-card { border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.88); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--plum) 55%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
   .mail-body { position: relative; padding: 20px 24px 24px; }
   .mail-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--glass-edge); background: rgba(255,255,255,.7); color: var(--plum); cursor: pointer; display: grid; place-items: center; }
   .mail-close svg { width: 18px; height: 18px; }
@@ -676,6 +693,39 @@
   .mail-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .mail-apps .btn { padding: 11px 10px; font-size: 0.93rem; }
   @media (max-width: 480px) { .mail-apps { grid-template-columns: 1fr; } }
+
+
+  /* =====================================================================
+     [CSS-15 THEMES]  other colour palettes to try. Open the site with
+     ?theme=bordeaux, ?theme=champagne or ?theme=ink to preview one ([JS-18]).
+     The default (no theme) is the pink above. To make one the default,
+     copy its values into :root.
+     ===================================================================== */
+  [data-theme="bordeaux"] {   /* wine and ivory: deeper, warmer, still rosy */
+    --bg: #f7f1ee; --plum: #24121a; --berry: #7d1f3e; --berry-2: #93294d; --berry-3: #661833; --berry-hover: #6e1b37;
+    --rose: #d8a7b4; --blush: #f1e6e6; --muted: #6a5a60; --rule: #e8dcdc; --shadow: #4a1426;
+    --field-a: #e7b9c4; --field-b: #dcc6b8; --field-c: #f0d9c8; --board-ink: #f0cdd6;
+    --flap-top: #3a1a26; --flap-bot: #2a111b; --flap-blank-top: #301520; --flap-blank-bot: #230d17; --flap-next-top: #f6e1e6; --flap-next-bot: #e6c3cc;
+    --belt-top: #3f1d2b; --bag-1: #4f1d31; --bag-1-hw: #321220; --bag-2: #a4566f; --bag-2-hw: #7a3a50; --bag-3: #dcb0bc; --bag-3-hw: #a67584; --bag-ink-light: #f8ecef;
+  }
+  [data-theme="champagne"] {  /* aubergine, sand and soft mauve: quiet luxury */
+    --bg: #f5f0e9; --plum: #231a1f; --berry: #8a4b5c; --berry-2: #9c5a6b; --berry-3: #733d4c; --berry-hover: #7a4252;
+    --rose: #dcc1b4; --blush: #efe6dc; --muted: #6e6267; --rule: #e6ddd2; --shadow: #3d2a2e;
+    --field-a: #ead0c6; --field-b: #d9cdb9; --field-c: #f3dfc9; --board-ink: #ecd8cc;
+    --flap-top: #3a2b30; --flap-bot: #2a1f23; --flap-blank-top: #31242a; --flap-blank-bot: #241a1e; --flap-next-top: #f4e8df; --flap-next-bot: #e3d2c4;
+    --belt-top: #3b2c32; --bag-1: #4a3640; --bag-1-hw: #2f2228; --bag-2: #b08a86; --bag-2-hw: #806160; --bag-3: #e3cdbf; --bag-3-hw: #ad9282; --bag-ink-light: #f7efe9;
+  }
+  [data-theme="ink"] {        /* ink black and dusty rose on off-white: editorial */
+    --bg: #f3f1f3; --plum: #16151d; --berry: #b04a68; --berry-2: #c25b79; --berry-3: #963b56; --berry-hover: #9c405b;
+    --rose: #e7b6c4; --blush: #ece7ec; --muted: #5f5d68; --rule: #e2dfe4; --shadow: #1e1c2a;
+    --field-a: #eebccb; --field-b: #c9cbe0; --field-c: #f1dbd3; --board-ink: #f1c9d5;
+    --flap-top: #2a2934; --flap-bot: #1d1c25; --flap-blank-top: #24232d; --flap-blank-bot: #1a1920; --flap-next-top: #f8e6ec; --flap-next-bot: #ebcbd5;
+    --belt-top: #2b2a35; --bag-1: #23222e; --bag-1-hw: #121119; --bag-2: #b45a76; --bag-2-hw: #83394f; --bag-3: #ebc6d2; --bag-3-hw: #b88797; --bag-ink-light: #f6f0f3;
+  }
+  /* the small palette picker, only shown when a ?theme= link is used */
+  .theme-picker { position: fixed; z-index: 80; right: 16px; bottom: 16px; display: flex; gap: 6px; padding: 8px; border-radius: 999px; }
+  .theme-picker a { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; text-decoration: none; color: var(--plum); }
+  .theme-picker a[aria-current="true"] { background: var(--plum); color: var(--paper); }
 </style>
 </head>
 <body>
@@ -1669,6 +1719,25 @@ document.querySelectorAll(".card[data-nav]").forEach(card => {
   card.addEventListener("focusin", on);
   card.addEventListener("focusout", off);
 });
+
+/* =======================================================================
+   [JS-18 THEMES]  preview another colour palette without changing the live
+   site: open it with ?theme=bordeaux, ?theme=champagne or ?theme=ink.
+   A small picker then lets you switch. No ?theme = the normal pink.
+   ======================================================================= */
+(function setupThemes() {
+  const THEMES = { pink: "Pink", bordeaux: "Bordeaux", champagne: "Champagne", ink: "Ink" };
+  const params = new URLSearchParams(location.search);
+  if (!params.has("theme")) return;
+  const pick = params.get("theme");
+  if (THEMES[pick] && pick !== "pink") document.documentElement.dataset.theme = pick;
+  const bar = el("nav", { class: "theme-picker glass", "aria-label": "Colour palettes" });
+  Object.entries(THEMES).forEach(([key, name]) => {
+    const a = el("a", { href: `?theme=${key}${location.hash}`, "aria-current": String(key === (THEMES[pick] ? pick : "pink")) }, name);
+    bar.append(a);
+  });
+  document.body.append(bar);
+})();
 </script>
 </body>
 </html>
