@@ -18,31 +18,32 @@
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
   [CSS-06 BOARD]         the airport departure board (split-flap tiles)
-  [CSS-07 LANDING MORE]  "right now" facts, skills with proof, about
-  [CSS-08 TRACKER]       skill tracker: steps, skills list, projects
+  [CSS-07 LANDING MORE]  baggage claim carousel (my facts as suitcases), about
+  [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
   [CSS-11 FOOTER]
   [CSS-12 SMALL SCREENS]
   [CSS-13 MOTION]        animations (switched off for reduced motion)
   [CSS-14 LIQUID GLASS]  glass panels, background colour fields, light sheen
+  [CSS-15 EMAIL POPUP]   the "Gate: your inbox" popup with copy, Gmail, Outlook
 
   [HTML-00 BACKGROUND]   the drifting colour fields behind the glass
 
   [HTML-01 HEADER]  [HTML-02 ABOUT]  [HTML-03 TRACKER]
-  [HTML-04 CV]      [HTML-05 CONTACT] [HTML-06 FOOTER]
+  [HTML-04 CV]      [HTML-05 CONTACT] [HTML-06 FOOTER]  [HTML-07 EMAIL POPUP]
 
   [JS-01 SETTINGS]       sheet link, email, email options   <- edit here
   [JS-02 BOARD DATA]     rows on the Departures board       <- edit here
   [JS-03 CV DATA]        everything in the CV tab           <- edit here
   [JS-04 HELPERS]
   [JS-05 TABS]           which tab shows (#about, #tracker, #cv, #contact)
-  [JS-06 EMAIL OPTIONS]  draws the email buttons
+  [JS-06 EMAIL]          email buttons and the popup (copy, Gmail, Outlook, app)
   [JS-07 BOARD]          draws the board and the flip animation
   [JS-08 CV]             draws the CV tab
   [JS-09 SHEET]          reads the Google Sheet
-  [JS-10 ABOUT]          fills in name, facts, about text, contact
-  [JS-11 TRACKER]        skills list, filters, project cards, skill preview
+  [JS-10 ABOUT]          fills in name, the suitcases, about text, contact
+  [JS-11 TRACKER]        skills list, project groups and cards
   [JS-12 START]          runs everything
   [JS-13 GLASS LIGHT]    the soft light on glass that follows the cursor
   =====================================================================
@@ -64,8 +65,8 @@
     --aau: #b5562f;
     --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
     --mono: "Overpass Mono", ui-monospace, Menlo, monospace;
-    --page: 1320px;
-    --gutter: clamp(20px, 3.5vw, 48px);
+    --page: 1760px;                      /* wide screens use the space; text keeps its own max widths */
+    --gutter: clamp(20px, 3.2vw, 56px);
     --header-h: 64px;
     --radius: 24px;
     /* liquid glass */
@@ -258,39 +259,89 @@
   .board-foot { margin-top: auto; padding-top: 8px; font-size: 0.85rem; color: rgba(255,255,255,.65); }
 
   /* =====================================================================
-     [CSS-07 LANDING MORE]
+     [CSS-07 LANDING MORE]  baggage claim: each fact is a suitcase on a moving belt
+     The bags are drawn several times in a row so the belt can loop without a gap.
      ===================================================================== */
-  .now-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 24px; padding: 0 22px; }
-  .now-strip div { padding: 16px 18px 18px 0; }
-  .now-strip div + div { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.75); }
-  .now-strip dt { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
-  .now-strip dd { margin: 2px 0 0; font-weight: 700; line-height: 1.35; }
+  .claim { margin: 4px 0 28px; }
+  .claim-head { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
+  .claim-sign {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 9px;
+    background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
+  }
+  .claim-sign svg { width: 20px; height: 20px; }
+  .claim-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
 
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 0 0 48px; }
-  .split > .glass { padding: 26px 28px 28px; }
+  .carousel {
+    --copies: 4;
+    display: flex; width: max-content; margin: 0; padding: 22px 0 0;
+    animation: belt-move 80s linear infinite;
+  }
+  .claim:hover .carousel, .claim:focus-within .carousel { animation-play-state: paused; }
+  .claim { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  @keyframes belt-move { to { transform: translateX(calc(-100% / var(--copies))); } }
+
+  /* one suitcase */
+  .bag {
+    position: relative; flex: none; width: 300px; min-height: 150px; margin: 0 28px 0 0;
+    padding: 18px 16px 20px; border-radius: 20px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.22) 46px 49px),
+      var(--bag, var(--rose));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -6px 0 rgba(0,0,0,.08), 0 10px 18px -12px rgba(42,16,32,.55);
+  }
+  .bag::before { /* handle */
+    content: ""; position: absolute; top: -15px; left: 50%; width: 64px; height: 18px; transform: translateX(-50%);
+    border: 5px solid var(--bag-dark, #b9798f); border-bottom: 0; border-radius: 12px 12px 0 0;
+  }
+  .bag::after { /* wheels */
+    content: ""; position: absolute; bottom: -7px; left: 26px; right: 26px; height: 10px;
+    background: radial-gradient(circle 5px at 5px 5px, var(--plum) 98%, transparent) left / 10px 10px no-repeat,
+                radial-gradient(circle 5px at 5px 5px, var(--plum) 98%, transparent) right / 10px 10px no-repeat;
+  }
+  .bag:nth-child(4n+1) { --bag: #eab8c8; --bag-dark: #b87d92; }
+  .bag:nth-child(4n+2) { --bag: #b5466f; --bag-dark: #7d2448; }
+  .bag:nth-child(4n+3) { --bag: #cbb3e8; --bag-dark: #8f73b6; }
+  .bag:nth-child(4n+4) { --bag: #f6c6b4; --bag-dark: #c88a74; }
+  /* the luggage tag with the text */
+  .tag-card {
+    position: relative; background: rgba(255,255,255,.94); border-radius: 10px; padding: 10px 14px 12px 28px;
+    box-shadow: 0 2px 6px rgba(42,16,32,.15); transform: rotate(-1.5deg);
+  }
+  .bag:nth-child(even) .tag-card { transform: rotate(1.2deg); }
+  .tag-card::before { /* the hole in the tag */
+    content: ""; position: absolute; left: 10px; top: 14px; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--bag); box-shadow: inset 0 0 0 2px rgba(42,16,32,.25);
+  }
+  .tag-card dt { font-size: 0.72rem; font-weight: 800; color: var(--berry); }
+  .tag-card dd { margin: 1px 0 0; font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+
+  .belt {
+    height: 20px; margin: -2px 0 0; border-radius: 10px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 2px, transparent 2px 38px),
+      linear-gradient(180deg, #4a2038, var(--plum));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 18px -10px rgba(42,16,32,.6);
+    animation: belt-slats 1.9s linear infinite;
+  }
+  .claim:hover .belt { animation-play-state: paused; }
+  @keyframes belt-slats { to { background-position: -40px 0, 0 0; } }
+
+  .about { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 28px 32px 30px; margin: 0 0 48px; }
+  .about-text { white-space: pre-line; columns: 2 34ch; column-gap: 40px; margin: 0 0 14px; }
   .section-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 6px; }
-  .section-hint { color: var(--muted); margin: 0 0 14px; }
-  .preview { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--rule); }
-  .preview a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
-  .preview a:hover .skill-name { color: var(--berry); }
-  .about-text { white-space: pre-line; max-width: 62ch; }
 
   /* =====================================================================
      [CSS-08 TRACKER]
      ===================================================================== */
-  .page-head { padding: 36px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .page-head { padding: 32px 0 24px; }
+  .page-head .lede { max-width: 80ch; }
   .page-title { font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0 0 12px; }
   .lede { color: var(--muted); max-width: 58ch; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
-  .steps li { padding: 16px 16px 18px; counter-increment: step; }
-  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--berry); color: var(--paper); font-weight: 900; margin-bottom: 8px; }
-  .steps strong { display: block; font-weight: 800; line-height: 1.25; margin-bottom: 2px; }
-  .steps span { color: var(--muted); font-size: 0.9rem; line-height: 1.4; display: block; }
 
   .tracker-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); padding: 4px 0 56px; align-items: start; }
-  .skills-panel { position: sticky; top: calc(var(--header-h) + 32px); padding: 22px 18px 18px; }
+  .skills-panel { position: sticky; top: calc(var(--header-h) + 32px); padding: 20px 16px 14px; }
+  .skills-panel .panel-title { margin: 0 0 8px 8px; }
   .panel-title { font-size: 1.3rem; font-weight: 900; margin: 0 0 2px; }
-  .panel-hint { color: var(--muted); font-size: 0.93rem; margin: 0 0 12px; }
   .skills { list-style: none; margin: 0; padding: 0; }
   .skill-btn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px; border-bottom: 1px solid rgba(255,255,255,.6); border-radius: 12px; }
   .skill-btn:hover { background: var(--glass-hover); }
@@ -318,7 +369,7 @@
   .group-title { font-size: 1.25rem; font-weight: 900; color: var(--inst, var(--plum)); }
   .group-about { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
   .group-count { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
-  .projects { list-style: none; margin: 0; padding: 0; columns: 2 330px; column-gap: 16px; }
+  .projects { list-style: none; margin: 0; padding: 0; columns: 330px 3; column-gap: 16px; }   /* up to 3 columns on wide screens */
   .project { break-inside: avoid; margin: 0 0 16px; padding: 22px 22px 20px; }
   .meta { font-size: 0.88rem; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
   .project h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 8px; }
@@ -331,13 +382,12 @@
   .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(155,44,88,.45); color: var(--berry); background: rgba(255,255,255,.55); cursor: pointer; }
   .tag:hover, .tag.on { background: var(--berry); color: var(--paper); }
   .empty { color: var(--muted); padding: 22px; border: 2px dashed rgba(155,44,88,.25); border-radius: var(--radius); }
-  .tracker-note { color: var(--muted); font-size: 0.93rem; margin-top: 4px; }
 
   /* =====================================================================
      [CSS-09 CV]  laid out like my Word CV: section name on the left, content on the right
      ===================================================================== */
-  .cv { margin: 0 0 56px; padding: 8px 32px; }
-  .cv-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.75); }
+  .cv { margin: 0 0 56px; padding: 8px 32px; columns: 2 620px; column-gap: 48px; }   /* two columns on wide screens */
+  .cv-section { break-inside: avoid; display: grid; gap: 10px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.75); }
   .cv-section:last-child { border-bottom: 0; }
   .cv-heading { font-size: 0.95rem; font-weight: 900; color: var(--berry); letter-spacing: 0.02em; padding-top: 2px; }
   .cv-entry + .cv-entry { margin-top: 14px; }
@@ -353,12 +403,12 @@
   .cv-rows p strong { font-weight: 800; margin-right: 8px; }
   .cv-pdf { margin: 14px 0 0; }
   #cv .page-head { grid-template-columns: 1fr; }
-  #cv .lede { max-width: 95ch; }
+  #cv .lede { max-width: 110ch; }
 
   /* =====================================================================
      [CSS-10 CONTACT]
      ===================================================================== */
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding: 0 0 64px; align-items: start; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 0 0 64px; align-items: start; }
   .contact { padding: 26px 28px; display: flex; flex-direction: column; gap: 10px; font-size: clamp(1.5rem, 3.4vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; }
 
   /* =====================================================================
@@ -375,9 +425,7 @@
     .skills-panel { position: static; }
   }
   @media (max-width: 960px) {
-    .hero, .split, .page-head, .contact-grid { grid-template-columns: 1fr; }
-    .now-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .now-strip div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .hero, .contact-grid, .about { grid-template-columns: 1fr; }
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
@@ -400,9 +448,12 @@
     .flaps { gap: 1px; }
     .board-table th:last-child, .board-table td:last-child { display: none; }
     .board-table td.b-dest { border-radius: 0 10px 10px 0; }
-    .now-strip { grid-template-columns: 1fr; }
-    .now-strip div + div { padding-left: 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.7); }
-    .steps { grid-template-columns: 1fr; }
+    /* phones: the bags sit in a row you can swipe, no moving belt */
+    .claim { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
+    .carousel { animation: none; }
+    .bag { width: 250px; scroll-snap-align: start; }
+    .bag.dup { display: none; }
+    .belt { animation: none; }
     .cv { padding: 4px 18px; }
     .cv-section { grid-template-columns: 1fr; gap: 8px; }
     .cv-when { margin-left: 0; width: 100%; }
@@ -413,6 +464,12 @@
   /* =====================================================================
      [CSS-13 MOTION]
      ===================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    .carousel { animation: none; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px 24px; }
+    .bag { width: auto; margin: 0; }
+    .bag.dup { display: none; }
+    .belt { animation: none; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -424,15 +481,15 @@
 
   /* =====================================================================
      [CSS-14 LIQUID GLASS]
-     .glass = frosted panel. Cards (.project) and steps use the same look.
+     .glass = frosted panel. Project cards (.project) use the same look.
      The ::after layer is the soft light that follows the cursor ([JS-13]).
      ===================================================================== */
-  .glass, .project, .steps li {
+  .glass, .project {
     position: relative; isolation: isolate; border-radius: var(--radius);
     background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
-  .glass::after, .project::after, .steps li::after {
+  .glass::after, .project::after {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     background:
       radial-gradient(420px circle at var(--mx, 15%) var(--my, -10%), rgba(255,255,255,.55), transparent 55%),
@@ -460,9 +517,31 @@
   }
   /* Browsers without frosted glass get a solid, readable panel instead */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass, .project, .steps li, .btn, .filter { background: rgba(255,255,255,.9); }
+    .glass, .project, .btn, .filter { background: rgba(255,255,255,.9); }
     .board { background: rgba(42,16,32,.96); }
   }
+
+  /* =====================================================================
+     [CSS-15 EMAIL POPUP]
+     ===================================================================== */
+  .mail-dialog { border: 0; padding: 0; background: transparent; width: min(500px, calc(100% - 32px)); color: var(--plum); }
+  .mail-dialog::backdrop { background: rgba(42,16,32,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .mail-card { border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.88); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px -20px rgba(42,16,32,.55); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .mail-body { position: relative; padding: 20px 24px 24px; }
+  .mail-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--glass-edge); background: rgba(255,255,255,.7); color: var(--plum); cursor: pointer; display: grid; place-items: center; }
+  .mail-close svg { width: 18px; height: 18px; }
+  .mail-close:hover { background: var(--plum); color: var(--paper); }
+  .mail-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; margin: 0 40px 2px 0; }
+  .mail-subject { color: var(--muted); font-size: 0.95rem; margin: 0 0 16px; }
+  .mail-subject span { color: var(--plum); font-weight: 700; }
+  .mail-address { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--blush); border: 1px solid var(--glass-edge); }
+  .mail-email { font-family: var(--mono); font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; flex: 1; }
+  .mail-address .btn { padding: 10px 18px; min-width: 96px; }
+  .mail-status { min-height: 1.4em; margin: 6px 0 4px 4px; font-size: 0.9rem; font-weight: 700; color: var(--berry); }
+  .mail-or { color: var(--muted); font-size: 0.93rem; margin: 0 0 8px; }
+  .mail-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mail-apps .btn { padding: 11px 10px; font-size: 0.93rem; }
+  @media (max-width: 480px) { .mail-apps { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -526,7 +605,7 @@
                 <dl class="fields">
                   <div><dt>Departs</dt><dd class="mono">AUG 2027</dd></div>
                   <div><dt>Stay</dt><dd>3 months</dd></div>
-                  <div><dt>Seat</dt><dd>Ideally abroad</dd></div>
+                  <div><dt>Class</dt><dd>Intern</dd></div>
                 </dl>
                 <p class="pass-cta"><strong>Have a spot on your team?</strong> Pick a reason to email me.</p>
                 <div class="options options-row" id="email-options"></div>
@@ -536,8 +615,7 @@
               <div class="pass-band"><span class="flight" style="margin-left:0">LT0827</span></div>
               <dl class="stub">
                 <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
-                <div><dt>Route</dt><dd class="route-mini">CPH <span>→</span> YOU?</dd></div>
-                <div><dt>Boarding</dt><dd class="mono">AUG 2027</dd></div>
+                <div><dt>Gate</dt><dd>Your inbox</dd></div>
               </dl>
               <div class="barcode"></div>
             </div>
@@ -559,20 +637,25 @@
         </div>
       </div>
 
-      <dl class="now-strip glass" id="now-strip"></dl>
+      <section class="claim" aria-labelledby="claim-title">
+        <div class="claim-head">
+          <span class="claim-sign" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
+            Baggage claim
+          </span>
+          <h2 class="claim-title" id="claim-title">What I'm bringing</h2>
+        </div>
+        <dl class="carousel" id="bags"></dl>
+        <div class="belt" aria-hidden="true"></div>
+      </section>
 
-      <div class="split">
-        <div class="glass">
-          <h2 class="section-title">Skills with proof</h2>
-          <p class="section-hint">Every skill links to the real projects behind it. Each square is one project.</p>
-          <ul class="preview" id="skill-preview"></ul>
-          <a class="text-link" href="#tracker">Open the Skill tracker</a>
-        </div>
-        <div class="glass">
-          <h2 class="section-title">About me</h2>
+      <section class="about glass" aria-labelledby="about-title">
+        <h2 class="section-title" id="about-title">About me</h2>
+        <div>
           <p class="about-text" id="about-text">I like questioning how things are usually done to find new and creative ways of doing them.</p>
+          <a class="text-link" href="#tracker">See the work behind my skills</a>
         </div>
-      </div>
+      </section>
     </div>
   </section>
 
@@ -584,19 +667,13 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="tracker-title">Skill tracker</h1>
-          <p class="lede">Instead of just listing skills on my CV, I track them. Every skill here links to the real projects behind it, from my work at ECCO and my studies.</p>
+          <p class="lede">Instead of just listing skills on my CV, I track them. I log my work every week, and a skill only shows here when a real project backs it. Pick a skill to see the projects behind it.</p>
         </div>
-        <ol class="steps">
-          <li><strong>I log my work every week</strong><span>What I did, the project and the skill it used</span></li>
-          <li><strong>Projects collect the work</strong><span>The brief, what I did and the result</span></li>
-          <li><strong>Skills need proof</strong><span>A skill only shows when a real project backs it</span></li>
-        </ol>
       </div>
 
       <div class="tracker-layout">
         <aside class="skills-panel glass" aria-labelledby="skills-title">
           <h2 class="panel-title" id="skills-title">Skills</h2>
-          <p class="panel-hint">Pick a skill to see the projects behind it.</p>
           <ul class="skills" id="skills"></ul>
         </aside>
         <div>
@@ -606,7 +683,6 @@
           </div>
           <div id="projects"></div>
           <p class="empty" id="tracker-empty">Loading projects from my tracker…</p>
-          <p class="tracker-note">This page reads from the work tracker I update every week.</p>
         </div>
       </div>
     </div>
@@ -636,14 +712,14 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="contact-title">Contact</h1>
-          <p class="lede">I'm looking for a 3-month internship in PR or marketing from August 2027, ideally abroad.</p>
+          <p class="lede">The quickest ways to reach me.</p>
         </div>
       </div>
       <div class="contact-grid">
         <div class="contact glass" id="contact-links"></div>
         <div class="pass-main glass">
           <h2 class="pass-title">Pick a reason to write</h2>
-          <p class="pass-hint">An email to me opens ready to send.</p>
+          <p class="pass-hint">Then copy my email, or open it in Gmail, Outlook or your email app.</p>
           <div class="options" id="email-options-2"></div>
         </div>
       </div>
@@ -660,6 +736,37 @@
   </div>
 </footer>
 
+
+<!-- =====================================================================
+     [HTML-07 EMAIL POPUP]  opens from every email button
+     ===================================================================== -->
+<dialog class="mail-dialog" id="mail-dialog" aria-labelledby="mail-title">
+  <div class="mail-card">
+    <div class="pass-band">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+      <span>Gate: your inbox</span>
+      <span class="flight">LT0827</span>
+    </div>
+    <div class="mail-body">
+      <button class="mail-close" id="mail-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 class="mail-title" id="mail-title">Email Laura</h2>
+      <p class="mail-subject">Subject: <span id="mail-subject"></span></p>
+      <div class="mail-address">
+        <span class="mail-email" id="mail-email"></span>
+        <button class="btn btn-main" id="mail-copy" type="button">Copy</button>
+      </div>
+      <p class="mail-status" id="mail-status" aria-live="polite"></p>
+      <p class="mail-or">Or open it with the subject filled in:</p>
+      <div class="mail-apps">
+        <a class="btn" id="mail-gmail" target="_blank" rel="noopener">Gmail</a>
+        <a class="btn" id="mail-outlook" target="_blank" rel="noopener">Outlook</a>
+        <a class="btn" id="mail-app">My email app</a>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <script>
 /* =======================================================================
@@ -698,7 +805,7 @@ const NOW_KEYS = ["Working", "Studying", "Exchange", "Languages"];
    state: "next" = the internship row, "past" = dimmed
    ======================================================================= */
 const BOARD = [
-  { time: "AUG 27", city: "Your team?", note: "3-month internship, ideally abroad", status: "Boarding", state: "next" },
+  { time: "AUG 27", city: "Your team?", note: "3-month internship", status: "Boarding", state: "next" },
   { time: "JAN 27", city: "Honolulu", note: "Exchange semester", status: "Confirmed" },
   { time: "NOW", city: "Copenhagen", note: "EK and ECCO", status: "Current" },
   { time: "2018", city: "Shanghai", note: "IB diploma", status: "Departed", state: "past" },
@@ -802,22 +909,62 @@ function route() {
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 
 /* =======================================================================
-   [JS-06 EMAIL OPTIONS]  the buttons in the boarding pass and on Contact
+   [JS-06 EMAIL]  every email button opens the popup ([HTML-07]) instead of
+   jumping straight to a mail app, so it also works for people on Gmail or
+   Outlook in the browser. The popup can copy my email or open Gmail,
+   Outlook or the visitor's own email app with the subject filled in.
    ======================================================================= */
 const ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const CV_REQUEST = { subject: "Your CV", body: "Hi Laura,\n\nCould you send me your CV as a PDF?\n\n" };
+const GENERAL = { subject: "Hi Laura", body: "Hi Laura,\n\n" };
+
 function renderEmailOptions() {
   ["email-options", "email-options-2"].forEach(id => {
     const box = $(id);
     box.replaceChildren();
     EMAIL_OPTIONS.forEach((o, i) => {
-      const a = el("a", { class: "btn option" + (i === 0 ? " btn-main" : ""), href: mailto(o.subject, o.body) });
-      a.append(el("span", {}, o.label));
-      a.insertAdjacentHTML("beforeend", ARROW);
-      box.append(a);
+      const b = el("button", { class: "btn option" + (i === 0 ? " btn-main" : ""), type: "button", "aria-haspopup": "dialog" });
+      b.append(el("span", {}, o.label));
+      b.insertAdjacentHTML("beforeend", ARROW);
+      b.addEventListener("click", () => openMail(o));
+      box.append(b);
     });
   });
-  $("pill").href = mailto(EMAIL_OPTIONS[0].subject, EMAIL_OPTIONS[0].body);
-  $("cv-pdf-link").href = mailto("Your CV", "Hi Laura,\n\nCould you send me your CV as a PDF?\n\n");
+}
+
+function openMail(option) {
+  const { subject, body } = option;
+  const to = encodeURIComponent(EMAIL), su = encodeURIComponent(subject), bo = encodeURIComponent(body || "");
+  $("mail-subject").textContent = subject;
+  $("mail-email").textContent = EMAIL;
+  $("mail-status").textContent = "";
+  $("mail-copy").textContent = "Copy";
+  $("mail-gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`;
+  $("mail-outlook").href = `https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${bo}`;
+  $("mail-app").href = `mailto:${EMAIL}?subject=${su}&body=${bo}`;
+  $("mail-dialog").showModal();
+  $("mail-copy").focus();
+}
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+  } catch (e) {                       // older browsers: select a hidden text box and copy
+    const t = el("textarea"); t.value = EMAIL; document.body.append(t); t.select();
+    document.execCommand("copy"); t.remove();
+  }
+  $("mail-copy").textContent = "Copied";
+  $("mail-status").textContent = "Copied. Paste it into any email.";
+}
+
+function setupMailPopup() {
+  const dialog = $("mail-dialog");
+  $("mail-copy").addEventListener("click", copyEmail);
+  $("mail-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });   // click outside the card
+  // the pill in the header and the CV link open the popup too
+  $("pill").addEventListener("click", e => { e.preventDefault(); openMail(EMAIL_OPTIONS[0]); });
+  $("cv-pdf-link").addEventListener("click", e => { e.preventDefault(); openMail(CV_REQUEST); });
 }
 
 /* =======================================================================
@@ -945,20 +1092,28 @@ function renderAbout(s) {
   if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; document.title = s["Name"]; }
   if (s["Headline"]) $("headline").textContent = s["Headline"];
   if (s["About"]) $("about-text").textContent = s["About"];
-  const strip = $("now-strip");
-  strip.replaceChildren();
-  NOW_KEYS.forEach(k => {
-    if (!s[k]) return;
-    const d = el("div");
-    d.append(el("dt", {}, k), el("dd", {}, s[k]));
-    strip.append(d);
-  });
+  // Baggage claim: one suitcase per fact, drawn 4 times so the belt loops seamlessly.
+  // Only the first set is read by screen readers; the copies are decoration.
+  const bags = $("bags");
+  bags.replaceChildren();
+  const facts = NOW_KEYS.filter(k => s[k]);
+  for (let copy = 0; copy < 4; copy++) {
+    facts.forEach(k => {
+      const bag = el("div", copy ? { class: "bag dup", "aria-hidden": "true" } : { class: "bag" });
+      const tag = el("div", { class: "tag-card" });
+      tag.append(el("dt", {}, k), el("dd", {}, s[k]));
+      bag.append(tag);
+      bags.append(bag);
+    });
+  }
 }
 function renderContact(s) {
   if (s["Email"]) EMAIL = s["Email"];
   const links = $("contact-links");
   links.replaceChildren();
-  links.append(el("a", { href: `mailto:${EMAIL}` }, EMAIL));
+  const mail = el("a", { href: `mailto:${EMAIL}` }, EMAIL);
+  mail.addEventListener("click", e => { e.preventDefault(); openMail(GENERAL); });
+  links.append(mail);
   if (s["LinkedIn"]) links.append(el("a", { href: s["LinkedIn"], rel: "me" }, "LinkedIn"));
   links.append(el("a", { href: "https://github.com/laurathansky", rel: "me" }, "GitHub"));
   renderEmailOptions();
@@ -990,16 +1145,6 @@ function renderSkills(skills, projects) {
     btn.append(el("span", { class: "skill-name" }, skill), marksFor(uses.length));
     btn.addEventListener("click", () => pickSkill(state.skill === skill ? null : skill));
     const li = el("li"); li.append(btn); list.append(li);
-  });
-
-  // Landing page preview: top skills, each opens the tracker filtered to it
-  const preview = $("skill-preview");
-  preview.replaceChildren();
-  state.skillRows.slice(0, 5).forEach(({ skill, uses }) => {
-    const a = el("a", { href: "#tracker" });
-    a.append(el("span", { class: "skill-name" }, skill), marksFor(uses.length));
-    a.addEventListener("click", () => setTimeout(() => pickSkill(skill), 0));
-    const li = el("li"); li.append(a); preview.append(li);
   });
 }
 
@@ -1092,6 +1237,7 @@ route();
 renderBoard();
 renderCV();
 renderEmailOptions();
+setupMailPopup();
 
 async function load() {
   try {
@@ -1113,7 +1259,7 @@ load();
    [JS-13 GLASS LIGHT]  moves the soft light on the glass under the cursor
    ======================================================================= */
 document.addEventListener("pointermove", e => {
-  const panel = e.target.closest && e.target.closest(".glass, .project, .steps li");
+  const panel = e.target.closest && e.target.closest(".glass, .project");
   if (!panel) return;
   const r = panel.getBoundingClientRect();
   panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
