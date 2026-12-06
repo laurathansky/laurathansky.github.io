@@ -685,7 +685,8 @@ const EMAIL_OPTIONS = [
 const INSTITUTIONS = {
   ECCO: { label: "ECCO", about: "Student Assistant, PR & Communications", color: "var(--ecco)" },
   EK: { label: "EK", about: "Marketing economics, school projects", color: "var(--ek)" },
-  AAU: { label: "Aalborg University", about: "Medialogy, school projects", color: "var(--aau)" }
+  AAU: { label: "Aalborg University", about: "Medialogy, school projects", color: "var(--aau)" },
+  Personal: { label: "Personal projects", about: "Built in my own time", color: "var(--berry)" }
 };
 
 // Facts in the strip under the hero (read from the sheet, in this order).
@@ -1031,7 +1032,7 @@ function projectCard(p) {
   if (p.result) li.append(el("p", { class: "result" }, p.result));
   if (p.link) {
     const a = el("a", { class: "btn project-link", href: p.link, target: "_blank", rel: "noopener" });
-    a.append(el("span", {}, "See the website"));
+    a.append(el("span", {}, p.link.includes("github.com") ? "See the code on GitHub" : "See the website"));
     a.insertAdjacentHTML("beforeend", ARROW);
     li.append(a);
   }
