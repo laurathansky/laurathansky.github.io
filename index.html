@@ -48,6 +48,7 @@
   [JS-14 BAGGAGE]        mouse position picks the suitcase; reveal on scroll
   [JS-13 GLASS LIGHT]    the soft light on glass that follows the cursor
   [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
+  [JS-16 TEAR-OFF STUB]  pull (or click) the stub off the pass to open the email popup
   =====================================================================
 -->
 <style>
@@ -170,7 +171,6 @@
     margin: clamp(12px, 2.4vh, 24px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto var(--stub);
     font-family: var(--mono); font-size: clamp(0.76rem, min(1vw, 1.8vh), 0.92rem); line-height: 1.3;
     transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
     -webkit-mask: radial-gradient(circle 12px at calc(100% - var(--stub)) 0, #0000 11.5px, #000 12px),
                   radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
     -webkit-mask-composite: source-in;
@@ -178,10 +178,11 @@
                   radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
             mask-composite: intersect;
   }
-  .pass:hover { transform: perspective(1100px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.012); transition-duration: .25s; }
-  .pass dl, .pass dd { margin: 0; }
-  .pass dt { font-weight: 700; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.1em; color: var(--plum); }   /* label on top */
-  .pass dd { font-weight: 400; font-size: 1.06em; color: var(--plum); margin-top: 2px; }                                       /* value under it */
+  .pass:hover { transform: perspective(1100px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.012); transition-duration: .25s, .35s; }
+  /* .stub-torn = the flying copy of the stub ([JS-16]), so it keeps the same text styles */
+  .pass dl, .pass dd, .stub-torn dl, .stub-torn dd { margin: 0; }
+  .pass dt, .stub-torn dt { font-weight: 700; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.1em; color: var(--plum); }   /* label on top */
+  .pass dd, .stub-torn dd { font-weight: 400; font-size: 1.06em; color: var(--plum); margin-top: 2px; }                                       /* value under it */
 
   /* left part: title + fields. The class box sits bottom right, like a seat number. */
   .pass-left { padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + 4px); display: flex; flex-direction: column; }
@@ -212,9 +213,26 @@
 
   /* the tear-off stub */
   .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); padding: var(--pad) clamp(14px, 1.4vw, 20px); display: flex; flex-direction: column; }
-  .stub-plane { width: clamp(30px, 4.6vh, 42px); height: auto; color: var(--berry); align-self: center; transform: rotate(45deg); }
+  .stub-plane { flex: none; width: clamp(30px, 4.6vh, 42px); height: auto; color: var(--berry); align-self: center; transform: rotate(45deg); }
   .stub-route { margin: 6px 0 0; text-align: center; font-weight: 700; font-size: 1.12em; letter-spacing: 0.04em; color: var(--plum); }
   .stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-top: clamp(10px, 2vh, 18px); padding-top: clamp(10px, 2vh, 16px); border-top: 1px solid rgba(42,16,32,.12); }
+
+  /* tear-off: grab the stub and pull it away ([JS-16]). The scissors sit on the perforation. */
+  .pass { clip-path: inset(0 round var(--radius)); transition: transform .6s cubic-bezier(.2, .8, .2, 1), clip-path .35s ease; }
+  .pass-stub { cursor: grab; touch-action: none; transition: transform .25s ease; }
+  .pass-stub:hover { transform: translateX(3px) rotate(0.6deg); }
+  .pass-stub:focus-visible { outline: 3px solid var(--berry); outline-offset: -6px; }
+  .scissors {
+    position: absolute; z-index: 2; left: calc(100% - var(--stub)); top: 50%; width: 24px; height: 24px; padding: 3px;
+    transform: translate(-50%, -50%) rotate(90deg); border-radius: 50%; background: var(--paper); color: var(--berry);
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .scissors svg { width: 100%; height: 100%; display: block; }
+  .pass:hover .scissors, .pass:focus-within .scissors { opacity: 1; }
+  .pass-stub.stub-torn {             /* the copy of the stub that flies away */
+    position: fixed; transition: none; z-index: 60; margin: 0; pointer-events: none; will-change: transform;
+    box-shadow: 0 18px 40px rgba(42,16,32,.22);
+  }
 
   /* [CSS-05b EMAIL-CTA]  handwritten note + the three email buttons under the pass */
   .email-cta { margin-top: clamp(4px, 1vh, 10px); }
@@ -300,6 +318,14 @@
   .board-table tr.next .flap::after { background: rgba(42,16,32,.35); }
   .board-table tr.next .b-note { color: #f6cdda; font-weight: 700; }
   .board-table tr.past td { opacity: .7; }
+  /* hover / focus: the row lights up and shows its detail line ([JS-07]) */
+  .board-table tbody tr { outline: none; }
+  .board-table tbody tr td { transition: background-color .2s, opacity .2s; }
+  .board-table tbody tr.open td { background: rgba(255,255,255,.1); opacity: 1; }
+  .board-table tbody tr.next.open td { background: rgba(233,185,200,.32); }
+  .board-table tbody tr:focus-visible td { box-shadow: inset 0 2px 0 var(--rose), inset 0 -2px 0 var(--rose); }
+  .board-table tbody tr.open .b-note { color: #fff; }
+  .board-table tr.next { cursor: pointer; }
   .board-foot { margin-top: auto; padding-top: 8px; font-size: 0.85rem; color: rgba(255,255,255,.65); }
 
   /* =====================================================================
@@ -495,7 +521,7 @@
     .seat { justify-self: start; }
     .barcode-v { display: none; }
     .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.25); }
-    .stub-plane, .stub-route { display: none; }
+    .stub-plane, .stub-route, .scissors { display: none; }
     .stub { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; border: 0; }
     .stub-msg { grid-column: 1 / -1; }
     .options-row { flex-direction: column; }
@@ -669,7 +695,10 @@
               </dl>
             </div>
             <div class="barcode-v" aria-hidden="true"></div>
-            <div class="pass-stub">
+            <span class="scissors" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+            </span>
+            <div class="pass-stub" id="pass-stub" role="button" tabindex="0" aria-label="Tear off the stub to email Laura about an internship">
               <svg class="stub-plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
               <p class="stub-route">CPH &ndash; YOU?</p>
               <dl class="stub">
@@ -881,13 +910,14 @@ const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "IB diploma",
    [JS-02 BOARD DATA]  newest at the top
    status: Boarding, Confirmed, Current or Departed (sets the colour)
    state: "next" = the internship row, "past" = dimmed
+   detail: shown instead of the note when you hover a row ([JS-07])
    ======================================================================= */
 const BOARD = [
-  { time: "AUG 2027", city: "Your team?", note: "3-month internship", status: "Boarding", state: "next" },
-  { time: "JAN 2027", city: "Honolulu", note: "Exchange semester", status: "Confirmed" },
-  { time: "NOW", city: "Copenhagen", note: "EK and ECCO", status: "Current" },
-  { time: "2018", city: "Shanghai", note: "IB diploma", status: "Departed", state: "past" },
-  { time: "EARLIER", city: "Montevideo", note: "International preschool", status: "Departed", state: "past" }
+  { time: "AUG 2027", city: "Your team?", note: "3-month internship", detail: "Unpaid, PR or marketing. Click to email me", status: "Boarding", state: "next" },
+  { time: "JAN 2027", city: "Honolulu", note: "Exchange semester", detail: "Hawaii Pacific University, spring 2027", status: "Confirmed" },
+  { time: "NOW", city: "Copenhagen", note: "EK and ECCO", detail: "Studying at EK, working at ECCO", status: "Current" },
+  { time: "2018", city: "Shanghai", note: "IB diploma", detail: "Nord Anglia International School, 40 points", status: "Departed", state: "past" },
+  { time: "EARLIER", city: "Montevideo", note: "International preschool", detail: "Uruguay American International School", status: "Departed", state: "past" }
 ];
 // Every destination gets this many tiles, so the board lines up like a real one.
 const FLAP_COUNT = 10;
@@ -1048,13 +1078,16 @@ function setupMailPopup() {
 /* =======================================================================
    [JS-07 BOARD]  split-flap tiles flip through letters once on load.
    The bottom row lands first and the top row (the internship) lands last.
+   Hover (or tab to) a row: its tiles flip again and the detail line shows.
+   Clicking the internship row opens the email popup.
    ======================================================================= */
 const FLIP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ?";
 function renderBoard() {
   const body = $("board-rows");
   const flips = [];
   BOARD.forEach((row, i) => {
-    const tr = el("tr", row.state ? { class: row.state } : {});
+    const tr = el("tr", { class: row.state || "", tabindex: "0" });
+    const rowTiles = [];
     tr.append(el("td", { class: "b-time" }, row.time));
 
     const dest = el("td", { class: "b-dest" });
@@ -1063,15 +1096,17 @@ function renderBoard() {
     [...letters].forEach(ch => {
       const tile = el("span", { class: "flap" + (ch === " " ? " blank" : ""), "aria-hidden": "true" }, ch === " " ? "" : ch);
       flaps.append(tile);
-      if (ch !== " ") flips.push({ tile, final: ch, rank: BOARD.length - 1 - i });
+      if (ch !== " ") { flips.push({ tile, final: ch, rank: BOARD.length - 1 - i }); rowTiles.push({ tile, final: ch }); }
     });
-    dest.append(flaps, el("span", { class: "b-note" }, row.note));
+    const note = el("span", { class: "b-note" }, row.note);
+    dest.append(flaps, note);
     tr.append(dest);
 
     const remarks = el("td");
     remarks.append(el("span", { class: "status " + row.status.toLowerCase() }, row.status));
     tr.append(remarks);
     body.append(tr);
+    setupBoardRow(tr, row, rowTiles, note);
   });
 
   // clock in Copenhagen time, like a real board
@@ -1087,6 +1122,37 @@ function renderBoard() {
       tile.textContent = FLIP_CHARS[Math.floor(Math.random() * FLIP_CHARS.length)];
     }, 70);
   });
+}
+
+// one row: show the detail and flip the tiles again on hover or focus
+function setupBoardRow(tr, row, tiles, note) {
+  let flipping = false;
+  const show = () => {
+    note.textContent = row.detail || row.note;
+    tr.classList.add("open");
+    if (reducedMotion || flipping) return;
+    flipping = true;
+    let left = tiles.length;
+    tiles.forEach(({ tile, final }, n) => {
+      let ticks = 3 + n;                       // tiles land left to right
+      const timer = setInterval(() => {
+        tile.classList.remove("tick"); void tile.offsetWidth; tile.classList.add("tick");
+        if (ticks-- <= 0) { tile.textContent = final; clearInterval(timer); if (--left === 0) flipping = false; return; }
+        tile.textContent = FLIP_CHARS[Math.floor(Math.random() * FLIP_CHARS.length)];
+      }, 55);
+    });
+  };
+  const hide = () => { note.textContent = row.note; tr.classList.remove("open"); };
+  tr.addEventListener("mouseenter", show);
+  tr.addEventListener("mouseleave", hide);
+  tr.addEventListener("focus", show);
+  tr.addEventListener("blur", hide);
+  if (row.state === "next") {                  // the internship row is a button to the email popup
+    tr.setAttribute("role", "button");
+    tr.setAttribute("aria-label", "Email Laura about an internship");
+    tr.addEventListener("click", () => openMail(EMAIL_OPTIONS[0]));
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMail(EMAIL_OPTIONS[0]); } });
+  }
 }
 
 /* =======================================================================
@@ -1423,6 +1489,95 @@ document.addEventListener("pointermove", e => {
     pass.style.removeProperty("--rx");
     pass.style.removeProperty("--ry");
   });
+})();
+
+/* =======================================================================
+   [JS-16 TEAR-OFF STUB]  grab the stub and pull it away from the pass.
+   A copy of the stub follows the pointer while the pass is cut short.
+   Pull far enough (or just click) and it flies off and the email popup
+   opens. When the popup closes, the stub grows back.
+   ======================================================================= */
+(function setupTearOff() {
+  const pass = $("pass"), stub = $("pass-stub");
+  if (!pass || !stub) return;
+  const TEAR_DISTANCE = 70;   // px of pulling before it rips
+  let drag = null;            // { x, y, copy, moved }
+
+  // cut the stub area off the pass (right side on laptops, bottom on phones)
+  function cutPass() {
+    const r = pass.getBoundingClientRect(), sr = stub.getBoundingClientRect();
+    const stacked = sr.top > r.top + r.height / 2;
+    pass.style.clipPath = stacked
+      ? `inset(0 0 ${Math.round(r.bottom - sr.top)}px 0 round var(--radius) var(--radius) 4px 4px)`
+      : `inset(0 ${Math.round(r.right - sr.left)}px 0 0 round var(--radius) 4px 4px var(--radius))`;
+  }
+  function restorePass() { pass.style.clipPath = ""; }
+
+  // a copy of the stub, fixed on top of the page, in the same place
+  function makeCopy() {
+    const sr = stub.getBoundingClientRect(), cs = getComputedStyle(pass);
+    const copy = stub.cloneNode(true);
+    copy.removeAttribute("id"); copy.removeAttribute("role"); copy.removeAttribute("tabindex");
+    copy.setAttribute("aria-hidden", "true");
+    copy.classList.add("glass", "stub-torn");
+    Object.assign(copy.style, {
+      left: sr.left + "px", top: sr.top + "px", width: sr.width + "px", height: sr.height + "px",
+      fontFamily: cs.fontFamily, fontSize: cs.fontSize, lineHeight: cs.lineHeight
+    });
+    copy.style.setProperty("--pad", cs.getPropertyValue("--pad"));
+    document.body.append(copy);
+    pass.style.removeProperty("--rx"); pass.style.removeProperty("--ry");
+    cutPass();
+    return copy;
+  }
+
+  const place = (copy, dx, dy) => { copy.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-18, Math.min(18, dx / 8 + dy / 14))}deg)`; };
+
+  function flyAway(copy, dx, dy) {
+    const anim = copy.animate(
+      [{ transform: copy.style.transform || "none", opacity: 1 },
+       { transform: `translate(${dx + 90}px, ${dy + 320}px) rotate(28deg)`, opacity: 0 }],
+      { duration: reducedMotion ? 1 : 650, easing: "cubic-bezier(.4, 0, .8, .4)", fill: "forwards" });
+    anim.onfinish = () => copy.remove();
+    setTimeout(() => {
+      openMail(EMAIL_OPTIONS[0]);
+      $("mail-dialog").addEventListener("close", restorePass, { once: true });
+    }, reducedMotion ? 0 : 320);
+  }
+
+  function snapBack(copy) {
+    const anim = copy.animate([{ transform: copy.style.transform }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+    anim.onfinish = () => { copy.remove(); restorePass(); };
+  }
+
+  function tear() {           // click or keyboard: a short pull, then off it goes
+    const copy = makeCopy();
+    place(copy, 26, 10);
+    flyAway(copy, 26, 10);
+  }
+
+  stub.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, copy: null };
+    stub.setPointerCapture(e.pointerId);
+  });
+  stub.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.copy && Math.hypot(dx, dy) < 5) return;   // still a click
+    if (!drag.copy) drag.copy = makeCopy();
+    place(drag.copy, dx, dy);
+  });
+  stub.addEventListener("pointerup", e => {
+    if (!drag) return;
+    const { copy } = drag, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag = null;
+    if (!copy) return tear();                            // plain click
+    if (Math.hypot(dx, dy) >= TEAR_DISTANCE) flyAway(copy, dx, dy);
+    else snapBack(copy);
+  });
+  stub.addEventListener("pointercancel", () => { if (drag && drag.copy) snapBack(drag.copy); drag = null; });
+  stub.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tear(); } });
 })();
 </script>
 </body>
