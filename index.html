@@ -7,7 +7,7 @@
 <meta name="description" content="Laura Thansky, marketing and PR student in Copenhagen, looking for an unpaid 3-month internship from August 2027, ideally abroad. CV, projects and the skills behind them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <!--
   =====================================================================
   HOW THIS FILE IS ORGANISED  (search for the tags in square brackets)
@@ -47,6 +47,7 @@
   [JS-12 START]          runs everything
   [JS-14 BAGGAGE]        mouse position picks the suitcase; reveal on scroll
   [JS-13 GLASS LIGHT]    the soft light on glass that follows the cursor
+  [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
   =====================================================================
 -->
 <style>
@@ -156,18 +157,20 @@
   /* sizes use the smaller of width (vw) and height (vh), so the hero fits short laptop screens too */
   .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(2.5rem, min(5.4vw, 8.6vh), 5.6rem); margin: 0 0 clamp(4px, 1vh, 8px); }
   .headline { font-size: clamp(0.98rem, min(1.3vw, 2.1vh), 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 clamp(8px, 1.8vh, 16px); }
-  .ask {                             /* the main line, inside the boarding pass */
-    font-size: clamp(1.1rem, min(1.9vw, 3.1vh), 1.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: pretty;
-    margin: clamp(6px, 1.2vh, 12px) 0 clamp(8px, 1.6vh, 14px); padding-top: clamp(8px, 1.4vh, 12px); border-top: 1px solid rgba(42,16,32,.12);
-  }
+  .cta-line { font-size: clamp(1.15rem, min(2vw, 3.3vh), 1.8rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: var(--berry); margin: clamp(6px, 1.2vh, 12px) 0 clamp(4px, .8vh, 8px); }
 
   /* =====================================================================
-     [CSS-05 PASS]  the boarding pass with the email options
+     [CSS-05 PASS]  the boarding pass: fields | barcode | tear-off stub
      Notches at the perforation are real cut-outs (mask), so the glass shows through.
+     --rx / --ry are set by the hover tilt ([JS-15]).
      ===================================================================== */
   .pass {
-    --stub: 200px;
-    margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); overflow: hidden;
+    --stub: clamp(170px, 14vw, 210px);
+    --pad: clamp(16px, 2.6vh, 26px);
+    margin: clamp(12px, 2.4vh, 24px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto var(--stub);
+    font-family: var(--mono); font-size: clamp(0.76rem, min(1vw, 1.8vh), 0.92rem); line-height: 1.3;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
     -webkit-mask: radial-gradient(circle 12px at calc(100% - var(--stub)) 0, #0000 11.5px, #000 12px),
                   radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
     -webkit-mask-composite: source-in;
@@ -175,30 +178,43 @@
                   radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
             mask-composite: intersect;
   }
-  .pass-band {
-    display: flex; align-items: center; gap: 10px; padding: 9px 22px;
-    background: linear-gradient(90deg, rgba(155,44,88,.96), rgba(186,66,114,.9)); color: var(--paper);
-    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  .pass:hover { transform: perspective(1100px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.012); transition-duration: .25s; }
+  .pass dl, .pass dd { margin: 0; }
+  .pass dt { font-weight: 700; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.1em; color: var(--plum); }   /* label on top */
+  .pass dd { font-weight: 400; font-size: 1.06em; color: var(--plum); margin-top: 2px; }                                       /* value under it */
+
+  /* left part: title + fields. The class box sits bottom right, like a seat number. */
+  .pass-left { padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + 4px); display: flex; flex-direction: column; }
+  .pass-heading {
+    margin: 0 0 clamp(12px, 2.4vh, 22px); text-align: center; text-transform: uppercase;
+    font-weight: 700; letter-spacing: 0.5em; font-size: 1.08em; color: var(--berry);
   }
-  .pass-band svg { width: 18px; height: 18px; flex: none; }
-  .pass-band .flight { margin-left: auto; font-family: var(--mono); letter-spacing: 0.06em; }
-  .pass-body { padding: clamp(8px, 1.4vh, 12px) 22px clamp(10px, 1.8vh, 16px); }
+  .pass-fields {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-content: space-between;
+    gap: clamp(10px, 2.2vh, 20px) 16px;
+    grid-template-areas: "passenger passenger flight" "origin dest seat" "date stay seat";
+  }
+  .f-passenger { grid-area: passenger; } .f-origin { grid-area: origin; } .f-dest { grid-area: dest; }
+  .f-date { grid-area: date; } .f-stay { grid-area: stay; } .f-flight { grid-area: flight; }
+  .seat {
+    grid-area: seat; align-self: end; text-align: center; padding: 6px 14px 8px;
+    border: 2px solid var(--plum); border-radius: 6px;
+  }
+  .seat dt { font-weight: 400; letter-spacing: 0.1em; font-size: 0.85em; }
+  .seat dd { font-weight: 700; font-size: 1.45em; line-height: 1.1; color: var(--berry); }
 
-  /* CPH -> YOU? */
-  .route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 clamp(6px, 1.2vh, 10px); }
-  .code { display: block; font-weight: 900; font-size: clamp(1.5rem, min(2.5vw, 4vh), 2.2rem); line-height: 1; letter-spacing: -0.02em; }
-  .route .to .code { color: var(--berry); }
-  .route .to { text-align: right; }
-  .city { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
-  .route-line { position: relative; height: 22px; }
-  .route-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(42,16,32,.3); }
-  .route-line svg { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(90deg); background: transparent; color: var(--berry); }
+  /* barcode beside the perforation */
+  .barcode-v {
+    width: clamp(30px, 3vw, 44px); margin: var(--pad) 14px var(--pad) 0; opacity: .8;
+    background: repeating-linear-gradient(180deg, var(--plum) 0 3px, transparent 3px 5px, var(--plum) 5px 6px, transparent 6px 9px,
+      var(--plum) 9px 13px, transparent 13px 14px, var(--plum) 14px 15px, transparent 15px 18px, var(--plum) 18px 20px, transparent 20px 23px);
+  }
 
-  .stub dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-  .stub dd { margin: 1px 0 0; font-weight: 900; font-size: 0.98rem; line-height: 1.2; }
-  .mono { font-family: var(--mono); letter-spacing: 0.04em; }
-
-  .pass-dream { margin: 0; padding-top: clamp(7px, 1.3vh, 11px); border-top: 2px dashed rgba(42,16,32,.18); font-weight: 800; font-size: clamp(0.95rem, min(1.2vw, 2vh), 1.08rem); color: var(--berry); }
+  /* the tear-off stub */
+  .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); padding: var(--pad) clamp(14px, 1.4vw, 20px); display: flex; flex-direction: column; }
+  .stub-plane { width: clamp(30px, 4.6vh, 42px); height: auto; color: var(--berry); align-self: center; transform: rotate(45deg); }
+  .stub-route { margin: 6px 0 0; text-align: center; font-weight: 700; font-size: 1.12em; letter-spacing: 0.04em; color: var(--plum); }
+  .stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-top: clamp(10px, 2vh, 18px); padding-top: clamp(10px, 2vh, 16px); border-top: 1px solid rgba(42,16,32,.12); }
 
   /* [CSS-05b EMAIL-CTA]  handwritten note + the three email buttons under the pass */
   .email-cta { margin-top: clamp(4px, 1vh, 10px); }
@@ -213,16 +229,20 @@
   .options-row .option { flex: 1 1 auto; font-size: 0.9rem; padding: clamp(7px, 1.2vh, 10px) 14px; }
   .option { justify-content: space-between; }
   .option .arrow { width: 15px; height: 15px; flex: none; }
-
-  /* the tear-off stub */
-  .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); display: flex; flex-direction: column; }
-  .stub { margin: 0; padding: 14px 18px 12px; display: flex; flex-direction: column; justify-content: space-around; gap: 9px; flex: 1; }
-  .stub .route-mini { font-weight: 900; font-size: 1.15rem; }
-  .stub .route-mini span { color: var(--berry); }
-  .barcode {
-    margin: auto 18px 16px; height: 40px; border-radius: 2px; opacity: .85;
-    background: repeating-linear-gradient(90deg, var(--plum) 0 2px, transparent 2px 4px, var(--plum) 4px 5px, transparent 5px 8px, var(--plum) 8px 11px, transparent 11px 12px, var(--plum) 12px 13px, transparent 13px 16px);
+  @media (min-width: 961px) and (max-width: 1400px) {   /* keep the three buttons on one row */
+    .options-row .option { font-size: 0.8rem; padding-inline: 12px; }
+    .options-row .option .arrow { display: none; }
   }
+
+
+  /* pink band at the top of the email popup ([HTML-07]) */
+  .pass-band {
+    display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+    background: linear-gradient(90deg, rgba(155,44,88,.96), rgba(186,66,114,.9)); color: var(--paper);
+    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .pass-band svg { width: 18px; height: 18px; flex: none; }
+  .pass-band .flight { margin-left: auto; font-family: var(--mono); letter-spacing: 0.06em; }
 
   /* Contact tab uses a simple version */
   .pass-main { padding: 20px 22px 22px; }
@@ -472,10 +492,13 @@
     .tabs { order: 3; width: 100%; gap: 14px; overflow-x: auto; }
     .tabs a { font-size: 0.95rem; }
     .pass { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
+    .pass-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "passenger flight" "origin dest" "date stay" "seat seat"; }
+    .seat { justify-self: start; }
+    .barcode-v { display: none; }
     .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.25); }
-    .pass-stub .pass-band { display: none; }
-    .stub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .barcode { margin: 0 18px 16px; height: 30px; }
+    .stub-plane, .stub-route { display: none; }
+    .stub { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; border: 0; }
+    .stub-msg { grid-column: 1 / -1; }
     .options-row { flex-direction: column; }
     .options-row .option { min-height: 0; }
     .board { padding: 16px 10px 12px; overflow: hidden; }
@@ -495,9 +518,12 @@
     .showing { margin-left: 0; width: 100%; }
   }
 
+  @media (prefers-reduced-motion: reduce) { .pass, .pass:hover { transform: none; transition: none; } }
+
   /* Short laptop screens (browser bars, display scaling): keep the hero on one screen. */
   @media (min-width: 961px) and (max-height: 680px) {
     .scroll-cue { display: none; }
+    .headline { display: none; }   /* the pass already says the rest */
   }
 
   /* =====================================================================
@@ -625,34 +651,33 @@
         <div class="hero-grid">
         <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
+          <p class="cta-line">Help me find an internship abroad</p>
           <p class="headline" id="headline">Marketing and PR student in Copenhagen</p>
-          <div class="pass glass" aria-labelledby="pass-title">
-            <div class="pass-main-col">
-              <div class="pass-band">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
-                <span id="pass-title">Boarding pass</span>
-                <span class="flight">Flight LT0827</span>
-              </div>
-              <div class="pass-body">
-                <div class="route">
-                  <div><span class="code">CPH</span><span class="city">Copenhagen</span></div>
-                  <div class="route-line" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
-                  </div>
-                  <div class="to"><span class="code">YOU?</span><span class="city">Your team, ideally abroad</span></div>
-                </div>
-                <p class="ask">I'm looking for an unpaid 3&#8209;month internship in PR or marketing, starting August 2027.</p>
-                <p class="pass-dream">Help make my dream of an internship abroad come true.</p>
-              </div>
-            </div>
-            <div class="pass-stub" aria-hidden="true">
-              <div class="pass-band"><span class="flight" style="margin-left:0">LT0827</span></div>
-              <dl class="stub">
-                <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
-                <div><dt>Flight</dt><dd class="mono">LT0827</dd></div>
-                <div><dt>Departs</dt><dd class="mono">AUG 2027</dd></div>
+
+          <!-- [HTML-HERO-PASS] the boarding pass. Edit the fields here.
+               It tilts toward the cursor on hover ([JS-15]). -->
+          <div class="pass glass" id="pass" role="group" aria-label="Boarding pass: I'm looking for an unpaid 3-month internship in PR or marketing, starting August 2027">
+            <div class="pass-left">
+              <p class="pass-heading" aria-hidden="true">Boarding pass</p>
+              <dl class="pass-fields">
+                <div class="f-passenger"><dt>Passenger:</dt><dd>Laura Thansky</dd></div>
+                <div class="f-origin"><dt>Origin:</dt><dd>Copenhagen</dd></div>
+                <div class="f-dest"><dt>Destination:</dt><dd>Your team</dd></div>
+                <div class="f-date"><dt>Date:</dt><dd>AUG 2027</dd></div>
+                <div class="f-stay"><dt>Duration:</dt><dd>3 months</dd></div>
+                <div class="f-flight"><dt>Flight:</dt><dd>LT0827</dd></div>
+                <div class="seat"><dt>Class</dt><dd>Intern</dd></div>
               </dl>
-              <div class="barcode"></div>
+            </div>
+            <div class="barcode-v" aria-hidden="true"></div>
+            <div class="pass-stub">
+              <svg class="stub-plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+              <p class="stub-route">CPH &ndash; YOU?</p>
+              <dl class="stub">
+                <div><dt>To:</dt><dd>Your team</dd></div>
+                <div><dt>From:</dt><dd>Laura</dd></div>
+                <div class="stub-msg"><dt>Message:</dt><dd>Unpaid 3&#8209;month internship in PR or&nbsp;marketing</dd></div>
+              </dl>
             </div>
           </div>
 
@@ -1380,6 +1405,27 @@ document.addEventListener("pointermove", e => {
   panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
   panel.style.setProperty("--my", `${e.clientY - r.top}px`);
 }, { passive: true });
+
+/* =======================================================================
+   [JS-15 PASS TILT]  the boarding pass leans toward the cursor, so it
+   feels like a ticket you could pick up. Off for touch and reduced motion.
+   ======================================================================= */
+(function setupPassTilt() {
+  const pass = $("pass");
+  if (!pass || !matchMedia("(hover: hover)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const MAX_X = 5, MAX_Y = 7;   // degrees
+  pass.addEventListener("pointermove", e => {
+    const r = pass.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    pass.style.setProperty("--rx", `${(-y * MAX_X).toFixed(2)}deg`);
+    pass.style.setProperty("--ry", `${(x * MAX_Y).toFixed(2)}deg`);
+  });
+  pass.addEventListener("pointerleave", () => {
+    pass.style.removeProperty("--rx");
+    pass.style.removeProperty("--ry");
+  });
+})();
 </script>
 </body>
 </html>
