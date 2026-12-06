@@ -94,6 +94,8 @@
   .wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
   .panel[hidden] { display: none; }
   h1, h2, h3, p { margin: 0; }
+  h1, h2, h3, .ask, .headline, .board-title small { text-wrap: balance; }   /* no lonely last words in headings */
+  p, dd, li { text-wrap: pretty; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -206,7 +208,7 @@
 
   /* the tear-off stub */
   .pass-stub { border-left: 2px dashed rgba(42,16,32,.25); display: flex; flex-direction: column; }
-  .stub { margin: 0; padding: 14px 18px 16px; display: grid; gap: 9px; flex: 1; align-content: start; }
+  .stub { margin: 0; padding: 14px 18px 12px; display: flex; flex-direction: column; justify-content: space-around; gap: 9px; flex: 1; }
   .stub .route-mini { font-weight: 900; font-size: 1.15rem; }
   .stub .route-mini span { color: var(--berry); }
   .barcode {
@@ -315,11 +317,12 @@
     background: radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) left / 8px 8px no-repeat,
                 radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) right / 8px 8px no-repeat;
   }
-  .bag:nth-child(5n+1) { --bag: #4a2338; --metal: #b9a7b1; }   /* plum */
-  .bag:nth-child(5n+2) { --bag: #c79aa8; --metal: #8d6b78; }   /* dusty rose */
-  .bag:nth-child(5n+3) { --bag: #d8cbc3; --metal: #8f8079; }   /* greige */
-  .bag:nth-child(5n+4) { --bag: #8a6175; --metal: #d2c2ca; }   /* mauve */
-  .bag:nth-child(5n+5) { --bag: #8a2f55; --metal: #d9b6c3; }   /* berry */
+  .bag:nth-child(6n+1) { --bag: #4a2338; --metal: #b9a7b1; }   /* plum */
+  .bag:nth-child(6n+2) { --bag: #c79aa8; --metal: #8d6b78; }   /* dusty rose */
+  .bag:nth-child(6n+3) { --bag: #d8cbc3; --metal: #8f8079; }   /* greige */
+  .bag:nth-child(6n+4) { --bag: #8a6175; --metal: #d2c2ca; }   /* mauve */
+  .bag:nth-child(6n+5) { --bag: #8a2f55; --metal: #d9b6c3; }   /* berry */
+  .bag:nth-child(6n+6) { --bag: #b8a4ae; --metal: #6f5a65; }   /* lavender grey */
   .bag.active { transform: translateY(-10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.14), 0 26px 30px -16px rgba(42,16,32,.7); }
 
   /* the paper luggage tag with the text */
@@ -345,8 +348,11 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -10px rgba(42,16,32,.6);
   }
 
-  .about { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 28px 32px 30px; margin: 0 0 48px; }
-  .about-text { white-space: pre-line; columns: 2 34ch; column-gap: 40px; margin: 0 0 14px; }
+  .about { padding: 28px 32px 30px; margin: 0 0 48px; }
+  .about .section-title { margin: 0 0 14px; }
+  /* each paragraph from the sheet gets its own column, all starting at the same height */
+  .about-text { display: grid; grid-template-columns: repeat(auto-fit, minmax(30ch, 1fr)); gap: 12px 40px; margin: 0 0 16px; }
+  .about-text p { margin: 0; }
   .section-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 6px; }
 
   /* =====================================================================
@@ -444,7 +450,7 @@
     .skills-panel { position: static; }
   }
   @media (max-width: 960px) {
-    .hero-grid, .contact-grid, .about { grid-template-columns: 1fr; }
+    .hero-grid, .contact-grid { grid-template-columns: 1fr; }
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
@@ -456,7 +462,7 @@
     .pass { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
     .pass-stub { border-left: 0; border-top: 2px dashed rgba(42,16,32,.25); }
     .pass-stub .pass-band { display: none; }
-    .stub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .barcode { margin: 0 18px 16px; height: 30px; }
     .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .options-row { grid-template-columns: 1fr; }
@@ -614,7 +620,7 @@
         <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
           <p class="headline" id="headline">Marketing and PR student in Copenhagen</p>
-          <p class="ask">I'm looking for an unpaid 3-month internship in PR or marketing, starting August 2027.</p>
+          <p class="ask">I'm looking for an unpaid 3&#8209;month internship in PR or marketing, starting August 2027.</p>
           <p class="dream">My dream is to do it abroad. I grew up between Uruguay, Shanghai and Denmark, and I'm at my best somewhere new. Copenhagen works too.</p>
 
           <div class="pass glass" aria-labelledby="pass-title">
@@ -645,6 +651,8 @@
               <div class="pass-band"><span class="flight" style="margin-left:0">LT0827</span></div>
               <dl class="stub">
                 <div><dt>Passenger</dt><dd>Laura Thansky</dd></div>
+                <div><dt>Flight</dt><dd class="mono">LT0827</dd></div>
+                <div><dt>Departs</dt><dd class="mono">AUG 2027</dd></div>
               </dl>
               <div class="barcode"></div>
             </div>
@@ -688,10 +696,8 @@
 
       <section class="about glass" aria-labelledby="about-title">
         <h2 class="section-title" id="about-title">About me</h2>
-        <div>
-          <p class="about-text" id="about-text">I like questioning how things are usually done to find new and creative ways of doing them.</p>
-          <a class="text-link" href="#tracker">See the work behind my skills</a>
-        </div>
+        <div class="about-text" id="about-text"><p>I like questioning how things are usually done to find new and creative ways of doing them.</p></div>
+        <a class="text-link" href="#tracker">See the work behind my skills</a>
       </section>
     </div>
   </section>
@@ -834,7 +840,7 @@ const INSTITUTIONS = {
 };
 
 // One suitcase per fact in "My baggage" (read from the sheet, in this order).
-const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "Languages"];
+const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "IB diploma", "Languages"];
 
 /* =======================================================================
    [JS-02 BOARD DATA]  newest at the top
@@ -1128,7 +1134,10 @@ function readData(rows) {
 function renderAbout(s) {
   if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; document.title = s["Name"]; }
   if (s["Headline"]) $("headline").textContent = s["Headline"];
-  if (s["About"]) $("about-text").textContent = s["About"];
+  if (s["About"]) {   // blank lines in the sheet split the text into paragraphs (one column each)
+    const box = $("about-text");
+    box.replaceChildren(...s["About"].split(/\n\s*\n/).map(t => el("p", {}, t.trim())));
+  }
   // My baggage: one suitcase per fact
   const bags = $("bags");
   bags.replaceChildren();
