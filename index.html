@@ -18,7 +18,7 @@
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
   [CSS-06 BOARD]         the airport departure board (split-flap tiles)
-  [CSS-07 LANDING MORE]  "Baggage claim": my facts as suitcases you browse with the mouse, about
+  [CSS-07 LANDING MORE]  "Baggage claim": my facts as suitcases (four sizes) you browse with the mouse, about
   [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
@@ -349,12 +349,18 @@
             mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   .baggage-window::-webkit-scrollbar { display: none; }
-  .carousel { display: flex; width: max-content; margin: 0; padding: 0 3vw; }
+  .carousel { display: flex; align-items: flex-end; width: max-content; margin: 0; padding: 0 3vw; }   /* bags of different heights stand on the belt */
 
   /* one hard-shell suitcase: muted colours, fine grooves, metal handle */
+  /* sizes: --w width, --h height, --t scales the tag text and handle */
+  .bag-lg { --w: 360px; --h: 172px; --t: 1.04; }
+  .bag-md { --w: 290px; --h: 142px; --t: .95; }
+  .bag-sm { --w: 236px; --h: 120px; --t: .9; }
+  .bag-xs { --w: 188px; --h: 92px; --t: .82; }
   .bag {
-    position: relative; flex: none; width: 340px; min-height: 160px; margin: 0 26px 0 0;
-    padding: 24px 20px 26px; border-radius: 16px;
+    position: relative; flex: none; width: var(--w, 290px); min-height: var(--h, 142px); margin: 0 22px 0 0;
+    padding: calc(24px * var(--t, 1)) calc(20px * var(--t, 1)) calc(26px * var(--t, 1)); border-radius: calc(16px * var(--t, 1));
+    display: flex; flex-direction: column; justify-content: center;
     background:
       linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.08)),
       repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.10) 22px 23px, rgba(0,0,0,.08) 23px 24px),
@@ -363,11 +369,11 @@
     transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
   }
   .bag::before { /* handle */
-    content: ""; position: absolute; top: -13px; left: 50%; width: 76px; height: 15px; transform: translateX(-50%);
+    content: ""; position: absolute; top: -13px; left: 50%; width: calc(76px * var(--t, 1)); height: 15px; transform: translateX(-50%);
     border: 4px solid var(--metal); border-bottom: 0; border-radius: 9px 9px 0 0;
   }
   .bag::after { /* two small wheels */
-    content: ""; position: absolute; bottom: -6px; left: 30px; right: 30px; height: 8px;
+    content: ""; position: absolute; bottom: -6px; left: calc(30px * var(--t, 1)); right: calc(30px * var(--t, 1)); height: 8px;
     background: radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) left / 8px 8px no-repeat,
                 radial-gradient(circle 4px at 4px 4px, #24101c 98%, transparent) right / 8px 8px no-repeat;
   }
@@ -390,8 +396,8 @@
     content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
     background: var(--bag); box-shadow: inset 0 0 0 1.5px rgba(42,16,32,.3);
   }
-  .tag-card dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-  .tag-card dd { margin: 2px 0 0; font-weight: 700; font-size: 0.97rem; line-height: 1.3; }
+  .tag-card dt { font-size: calc(0.68rem * var(--t, 1)); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .tag-card dd { margin: 2px 0 0; font-weight: 700; font-size: calc(0.97rem * var(--t, 1)); line-height: 1.3; }
 
   .belt {
     height: 18px; margin: -1px 0 0; border-radius: 9px;
@@ -535,7 +541,7 @@
     .board-table td.b-dest { border-radius: 0 10px 10px 0; }
     /* phones: swipe through the bags */
     .baggage-window { scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; }
-    .bag { width: 260px; scroll-snap-align: center; }
+    .bag { width: calc(var(--w, 290px) * .8); scroll-snap-align: center; }
     .hero { min-height: 0; }
     .cv { padding: 4px 18px; }
     .cv-section { grid-template-columns: 1fr; gap: 8px; }
@@ -910,8 +916,25 @@ const INSTITUTIONS = {
   Personal: { label: "Personal projects", about: "Built in my own time", color: "var(--berry)" }
 };
 
-// One suitcase per fact in "Baggage claim" (read from the sheet, in this order).
-const NOW_KEYS = ["Working", "Studying", "Exchange", "Previously", "IB diploma", "Preschool", "Languages"];
+// One suitcase per fact in "Baggage claim", in this order on the belt.
+// key   = the setting name in the sheet (Portfolio tab, column P); its value is the text on the tag
+// label = the small word on the tag (leave out to use the key)
+// size  = lg, md, sm or xs: bigger bags for what matters most to an employer
+const BAGGAGE = [
+  { key: "Working", size: "lg" },
+  { key: "Studying", size: "lg" },
+  { key: "Volunteer educator", label: "Volunteering", size: "sm" },
+  { key: "Exchange", size: "md" },
+  { key: "Festival volunteer", size: "sm" },
+  { key: "Languages", size: "md" },
+  { key: "Football", size: "sm" },
+  { key: "Folk high school", size: "xs" },
+  { key: "Hospitality", size: "sm" },
+  { key: "Previously", size: "md" },
+  { key: "Travel", size: "sm" },
+  { key: "IB diploma", size: "sm" },
+  { key: "Preschool", size: "sm" }
+];
 
 /* =======================================================================
    [JS-02 BOARD DATA]  newest at the top
@@ -1255,11 +1278,11 @@ function renderAbout(s) {
   // Baggage claim: one suitcase per fact
   const bags = $("bags");
   bags.replaceChildren();
-  NOW_KEYS.filter(k => s[k]).forEach((k, i) => {
-    const bag = el("div", { class: "bag" });
+  BAGGAGE.filter(b => s[b.key]).forEach((b, i) => {
+    const bag = el("div", { class: `bag bag-${b.size || "md"}` });
     bag.style.setProperty("--i", i);
     const tag = el("div", { class: "tag-card" });
-    tag.append(el("dt", {}, k), el("dd", {}, s[k]));
+    tag.append(el("dt", {}, b.label || b.key), el("dd", {}, s[b.key]));
     bag.append(tag);
     bags.append(bag);
   });
