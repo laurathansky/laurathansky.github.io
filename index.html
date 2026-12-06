@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laura Thansky</title>
-<meta name="description" content="Laura Thansky, marketing and PR student in Copenhagen, looking for a 3-month internship from August 2027, ideally abroad. CV, projects and the skills behind them.">
+<meta name="description" content="Laura Thansky, marketing and PR student in Copenhagen, looking for an unpaid 3-month internship from August 2027, ideally abroad. CV, projects and the skills behind them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@600&display=swap" rel="stylesheet">
@@ -138,7 +138,7 @@
      both columns start and end on the same lines. A small cue at the bottom points to My baggage. */
   .hero {
     display: flex; flex-direction: column;
-    min-height: calc(100svh - var(--header-h) - 24px); padding: clamp(18px, 3vh, 32px) 0 10px;
+    min-height: calc(100svh - var(--header-h) - 24px); padding: clamp(10px, 2.4vh, 32px) 0 6px;
   }
   .hero-grid {                       /* centred in the screen at its natural height */
     margin: auto 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
@@ -151,10 +151,11 @@
   .scroll-cue:hover { color: var(--plum); background: var(--glass); }
   .scroll-cue svg { width: 16px; height: 16px; }
   .hero-text { display: flex; flex-direction: column; }
-  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(3rem, 5.4vw, 5.6rem); margin: 0 0 8px; }
-  .headline { font-size: clamp(1.02rem, 1.3vw, 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 16px; }
-  .ask { font-size: clamp(1.45rem, 2.2vw, 2.05rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 30ch; }
-  .dream { font-size: clamp(1rem, 1.2vw, 1.1rem); margin: 0 0 18px; max-width: 52ch; }
+  /* sizes use the smaller of width (vw) and height (vh), so the hero fits short laptop screens too */
+  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(2.5rem, min(5.4vw, 8.6vh), 5.6rem); margin: 0 0 clamp(4px, 1vh, 8px); }
+  .headline { font-size: clamp(0.98rem, min(1.3vw, 2.1vh), 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 clamp(8px, 1.8vh, 16px); }
+  .ask { font-size: clamp(1.2rem, min(2.2vw, 3.5vh), 2.05rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 clamp(6px, 1.3vh, 12px); max-width: 30ch; }
+  .dream { font-size: clamp(0.95rem, min(1.2vw, 2vh), 1.1rem); margin: 0 0 clamp(10px, 2vh, 18px); max-width: 56ch; }
 
   /* =====================================================================
      [CSS-05 PASS]  the boarding pass with the email options
@@ -177,11 +178,11 @@
   }
   .pass-band svg { width: 18px; height: 18px; flex: none; }
   .pass-band .flight { margin-left: auto; font-family: var(--mono); letter-spacing: 0.06em; }
-  .pass-body { padding: 12px 22px 16px; }
+  .pass-body { padding: clamp(8px, 1.4vh, 12px) 22px clamp(10px, 1.8vh, 16px); }
 
   /* CPH -> YOU? */
-  .route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 10px; }
-  .code { display: block; font-weight: 900; font-size: clamp(1.8rem, 2.5vw, 2.2rem); line-height: 1; letter-spacing: -0.02em; }
+  .route { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 clamp(6px, 1.2vh, 10px); }
+  .code { display: block; font-weight: 900; font-size: clamp(1.5rem, min(2.5vw, 4vh), 2.2rem); line-height: 1; letter-spacing: -0.02em; }
   .route .to .code { color: var(--berry); }
   .route .to { text-align: right; }
   .city { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
@@ -189,16 +190,16 @@
   .route-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(42,16,32,.3); }
   .route-line svg { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(90deg); background: transparent; color: var(--berry); }
 
-  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 8px 0 10px; border-top: 1px solid rgba(42,16,32,.12); border-bottom: 2px dashed rgba(42,16,32,.18); }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: clamp(5px, 1vh, 8px) 0 clamp(6px, 1.2vh, 10px); border-top: 1px solid rgba(42,16,32,.12); border-bottom: 2px dashed rgba(42,16,32,.18); }
   .fields dt, .stub dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   .fields dd, .stub dd { margin: 1px 0 0; font-weight: 900; font-size: 0.98rem; line-height: 1.2; }
   .mono { font-family: var(--mono); letter-spacing: 0.04em; }
 
-  .pass-cta { margin: 10px 0 8px; font-size: 0.93rem; color: var(--muted); }
+  .pass-cta { margin: clamp(6px, 1.2vh, 10px) 0 clamp(5px, 1vh, 8px); font-size: 0.93rem; color: var(--muted); }
   .pass-cta strong { color: var(--plum); font-size: 1.05rem; }
   .options { display: grid; gap: 8px; }
   .options-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .options-row .option { font-size: 0.9rem; padding: 10px 14px; }
+  .options-row .option { font-size: 0.9rem; padding: clamp(7px, 1.2vh, 10px) 14px; }
   .options-row .option:first-child { grid-column: 1 / -1; }   /* the main option gets the full width */
   .option { justify-content: space-between; }
   .option .arrow { width: 15px; height: 15px; flex: none; }
@@ -227,7 +228,7 @@
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 24px 60px -20px rgba(42,16,32,.6);
   }
-  .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+  .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(6px, 1.2vh, 12px); }
   .board-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--rose); display: grid; place-items: center; flex: none; }
   .board-icon svg { width: 24px; height: 24px; }
   .board-title { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1; }
@@ -236,7 +237,7 @@
 
   .board-table { width: 100%; flex: 1; border-collapse: separate; border-spacing: 0 5px; }   /* flex: 1 lets the rows fill the board */
   .board-table th { text-align: left; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,.5); padding: 0 8px 4px 10px; }
-  .board-table td { padding: 7px 8px 7px 10px; background: rgba(0,0,0,.22); vertical-align: middle; }
+  .board-table td { padding: clamp(4px, 0.8vh, 7px) 8px clamp(4px, 0.8vh, 7px) 10px; background: rgba(0,0,0,.22); vertical-align: middle; }
   .board-table td:first-child { border-radius: 10px 0 0 10px; }
   .board-table td:last-child { border-radius: 0 10px 10px 0; }
   .b-time { font-family: var(--mono); font-weight: 600; white-space: nowrap; color: #f6cdda; font-size: 0.95rem; }
@@ -264,7 +265,7 @@
   .status.departed { color: rgba(255,255,255,.45); }
 
   /* the next departure: the internship */
-  .board-table tr.next td { background: rgba(233,185,200,.2); padding-top: 10px; padding-bottom: 10px; }
+  .board-table tr.next td { background: rgba(233,185,200,.2); padding-top: clamp(6px, 1.1vh, 10px); padding-bottom: clamp(6px, 1.1vh, 10px); }
   .board-table tr.next .flap { color: var(--plum); background: linear-gradient(180deg, #fbe0e9 0 49.5%, #efc3d1 50.5% 100%); }
   .board-table tr.next .flap::after { background: rgba(42,16,32,.35); }
   .board-table tr.next .b-note { color: #f6cdda; font-weight: 700; }
@@ -477,6 +478,16 @@
     .showing { margin-left: 0; width: 100%; }
   }
 
+  /* Short laptop screens (browser bars, display scaling): keep the hero on one screen.
+     The Departs / Stay / Class row repeats the headline, so it goes first. */
+  @media (min-width: 961px) and (max-height: 760px) {
+    .fields { display: none; }
+    .dream { max-width: 72ch; }
+  }
+  @media (min-width: 961px) and (max-height: 680px) {
+    .scroll-cue { display: none; }
+  }
+
   /* =====================================================================
      [CSS-13 MOTION]
      ===================================================================== */
@@ -586,7 +597,7 @@
     </nav>
     <a class="pill" id="pill" href="#contact">
       <span class="pill-dot" aria-hidden="true"></span>
-      <span class="long">Looking for a 3-month internship from August 2027</span>
+      <span class="long">Looking for an unpaid 3-month internship from August 2027</span>
       <span class="short">Internship from Aug 2027</span>
     </a>
   </div></div>
@@ -603,7 +614,7 @@
         <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
           <p class="headline" id="headline">Marketing and PR student in Copenhagen</p>
-          <p class="ask">I'm looking for a 3-month internship in PR or marketing, starting August 2027.</p>
+          <p class="ask">I'm looking for an unpaid 3-month internship in PR or marketing, starting August 2027.</p>
           <p class="dream">My dream is to do it abroad. I grew up between Uruguay, Shanghai and Denmark, and I'm at my best somewhere new. Copenhagen works too.</p>
 
           <div class="pass glass" aria-labelledby="pass-title">
