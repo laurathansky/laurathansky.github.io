@@ -537,6 +537,12 @@
   .facts dt { font-size: 0.9rem; font-weight: 600; color: var(--rose); }
   .facts dd { margin: 4px 0 0; font-size: 1.2rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
   .facts small { display: block; margin-top: 5px; font-size: 0.86rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: rgba(255,255,255,.78); }
+  /* the deadline */
+  .final-call { display: flex; align-items: center; gap: 18px; margin: 0 0 20px; padding: 22px 28px; border-radius: var(--radius); background: var(--rose); color: var(--plum); }
+  .final-call svg { width: 38px; height: 38px; flex: none; }
+  .final-call h2 { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+  .final-call p { margin-top: 3px; }
+  .intern-intro { margin: 0 0 14px; }
   .intern-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin: 0 0 20px; }
   .intern-card { padding: 28px; }
   .intern-card .section-title { font-size: 1.4rem; margin: 0 0 14px; }
@@ -597,6 +603,7 @@
     .facts { padding: 8px; grid-template-columns: minmax(0, 1fr); }
     .facts div, .facts div:nth-child(n+4) { grid-column: auto; padding: 12px 14px; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; }
     .facts dd { margin: 0; font-size: 1.08rem; }
+    .final-call { align-items: flex-start; gap: 14px; padding: 20px 22px; } .final-call svg { width: 30px; height: 30px; }
     .intern-end .btn { width: 100%; }
     .tabs { order: 3; width: 100%; margin: 0; padding-right: 6px; justify-content: space-between; gap: 12px; }
     .tabs a { font-size: 0.95rem; padding: 10px 0 7px; }
@@ -829,7 +836,7 @@
           <div class="email-cta">
             <p class="email-title">Pick a reason and email me</p>
             <div class="options options-row" id="email-options"></div>
-            <p class="email-note">Want to know more first? <a href="#internship">See the internship details</a></p>
+            <p class="email-note">I need everything set before May 2027. <a href="#internship">See the internship details</a></p>
           </div>
         </div>
 
@@ -948,14 +955,24 @@
       <dl class="facts">
         <div><dt>Start</dt><dd>August 2027</dd></div>
         <div><dt>Length</dt><dd>12 weeks<small>Usually August to October</small></dd></div>
-        <div><dt>Field</dt><dd>PR, brand and communications</dd></div>
+        <div><dt>Field</dt><dd>Marketing<small>Especially PR, brand and communications</small></dd></div>
         <div><dt>Where</dt><dd>Ideally abroad</dd></div>
         <div><dt>Pay</dt><dd>Unpaid<small>It's part of my degree</small></dd></div>
       </dl>
 
+      <!-- [HTML-04c FINAL CALL]  the deadline. The Home page mentions it too (search "email-note") -->
+      <section class="final-call" aria-labelledby="final-call-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        <div>
+          <h2 id="final-call-title">Final call: before May 2027</h2>
+          <p>Everything needs to be agreed and approved by my school before May 2027, so I'd love to talk well before then.</p>
+        </div>
+      </section>
+
       <div class="intern-grid">
         <section class="intern-card glass">
           <h2 class="section-title">What I can help with</h2>
+          <p class="intern-intro">Marketing is broad, and I want to learn as much of it as possible. This is what I can already do:</p>
           <ul>
             <li>Following press coverage and keeping it organised</li>
             <li>Research on markets, competitors and trends</li>
@@ -968,9 +985,9 @@
         <section class="intern-card glass">
           <h2 class="section-title">How it works</h2>
           <ol>
-            <li>We agree on the dates and what I'll work on.</li>
-            <li>My school approves the internship and emails us both an agreement to confirm.</li>
-            <li>I join your daily work, with one person at your company as my contact.</li>
+            <li>We talk, and agree on the dates and what I'll work on.</li>
+            <li>My school approves the internship and emails us both an agreement to confirm, before May 2027.</li>
+            <li>In August I join your daily work, with one person at your company as my contact.</li>
             <li>Alongside it, I write my final exam project on a topic we choose together.</li>
           </ol>
         </section>
