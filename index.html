@@ -5,13 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laura Thansky</title>
 <meta name="description" content="Laura Thansky, marketing and economics student in Copenhagen, looking for an unpaid 3-month internship in PR, brand and communications from August 2027, ideally abroad. CV, projects and the skills behind them.">
+<!-- [HEAD-SHARE]  the preview people see when the link is shared (LinkedIn, email, Slack), and the tab icon -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://laurathansky.github.io/">
+<meta property="og:title" content="Laura Thansky: looking for an internship from August 2027">
+<meta property="og:description" content="Marketing and economics student in Copenhagen. PR, brand and communications. See my CV and the projects behind my skills.">
+<meta property="og:image" content="https://laurathansky.github.io/share-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf3f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239b2c58'/%3E%3Cpath transform='translate(4 4) rotate(45 12 12)' fill='white' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <!--
   =====================================================================
   HOW THIS FILE IS ORGANISED  (search for the tags in square brackets)
   ---------------------------------------------------------------------
+  [HEAD-SHARE]           link preview (title, text, image) and tab icon
+
   [CSS-01 TOKENS]        colours, fonts, sizes
   [CSS-02 BASE]          page basics, buttons
   [CSS-03 HEADER]        top bar, tabs, internship pill
@@ -25,11 +36,11 @@
   [CSS-11 FOOTER]
   [CSS-12 SMALL SCREENS]
   [CSS-13 MOTION]        animations (switched off for reduced motion)
-  [CSS-15 THEMES]        other colour palettes to preview with ?theme=
-  [CSS-14 LIQUID GLASS]  glass panels, background colour fields, light sheen
+  [CSS-14 PANELS]        white panels and the soft background colours
   [CSS-15 EMAIL POPUP]   the email popup with copy, Gmail, Outlook
+  [CSS-16 THEMES]        other colour palettes to preview with ?theme=
 
-  [HTML-00 BACKGROUND]   the drifting colour fields behind the glass
+  [HTML-00 BACKGROUND]   the soft colours behind the page
 
   [HTML-01 HEADER]  [HTML-02 HOME]   [HTML-03 TRACKER]
   [HTML-04 CV]      [HTML-05 CONTACT] [HTML-06 FOOTER]  [HTML-07 EMAIL POPUP]
@@ -46,8 +57,8 @@
   [JS-10 ABOUT]          fills in name, the suitcases, about text, contact
   [JS-11 TRACKER]        skills list, project groups and cards
   [JS-12 START]          runs everything
-  [JS-14 BAGGAGE]        mouse position picks the suitcase; reveal on scroll
-  [JS-13 GLASS LIGHT]    the soft light on glass (and the suitcases) that follows the cursor
+  [JS-13 BAGGAGE LIGHT]  the soft light on the suitcases that follows the cursor
+  [JS-14 BAGGAGE]        mouse position or the arrow buttons pick the suitcase; reveal on scroll
   [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
   [JS-16 TEAR-OFF STUB]  pull (or click) the stub off the pass to open the email popup
   [JS-17 CARD HINTS]     hovering a card on Home lights up its tab in the nav bar
@@ -67,16 +78,17 @@
     --muted: #6b5562;
     --rule: #ecdde3;
     --ecco: var(--plum);
-    --ek: #3f56a6;
-    --aau: #b5562f;
+    --ek: var(--plum);
+    --aau: var(--plum);
     --font: "Overpass", "Helvetica Neue", Arial, sans-serif;
     --mono: "Overpass Mono", ui-monospace, Menlo, monospace;
-    --page: 1760px;                      /* wide screens use the space; text keeps its own max widths */
+    --page: 1440px;                      /* widest the content gets */
+    --read: 68ch;                        /* longest comfortable line of text */
     --gutter: clamp(20px, 3.2vw, 56px);
-    --header-h: 64px;
-    --radius: 24px;
-    /* liquid glass */
-    --bg: #fbf0f4;
+    --header-h: 60px;
+    --radius: 20px;                      /* big panels */
+    --radius-s: 12px;                    /* buttons and small boxes */
+    --bg: #fbf3f6;
     --berry-2: #b23a6a;     /* lighter accent: top of buttons, the email popup band */
     --berry-3: #8c244e;     /* darker accent: bottom of buttons */
     --berry-hover: #962855;
@@ -85,19 +97,22 @@
     --field-b: #c4a8e8;
     --field-c: #ffcfbe;
     --board-ink: #f6cdda;   /* letters and times on the Departures board */
-    --flap-top: #3d1830; --flap-bot: #2c0f21; --flap-blank-top: #33142a; --flap-blank-bot: #260d1d;
+    /* board tiles: mixed from rose and plum, so they follow the theme */
+    --flap-top: color-mix(in srgb, var(--rose) 32%, var(--plum)); --flap-bot: color-mix(in srgb, var(--rose) 22%, var(--plum));
+    --flap-blank-top: color-mix(in srgb, var(--rose) 17%, var(--plum)); --flap-blank-bot: color-mix(in srgb, var(--rose) 12%, var(--plum));
     --flap-next-top: #fbe0e9; --flap-next-bot: #efc3d1;
     --belt-top: #4a2038;
     --bag-1: #5b2a45; --bag-1-hw: #3b1a2c;   /* suitcases: colour and handle/feet */
     --bag-2: #ba7692; --bag-2-hw: #8f5670;
     --bag-3: #e2a0ba; --bag-3-hw: #b07790;
     --bag-ink-light: #fbeef3;
-    --glass: rgba(255, 255, 255, 0.42);
-    --glass-hover: rgba(255, 255, 255, 0.66);
-    --glass-edge: rgba(255, 255, 255, 0.78);
-    --glass-blur: blur(22px) saturate(175%);
-    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 14px 40px -16px color-mix(in srgb, var(--shadow) 28%, transparent);
-    --glass-dark: color-mix(in srgb, var(--plum) 78%, transparent);
+    /* white panels */
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-hover: #ffffff;
+    --glass-edge: color-mix(in srgb, var(--plum) 9%, transparent);
+    --glass-blur: blur(14px);
+    --glass-shadow: 0 1px 2px color-mix(in srgb, var(--shadow) 6%, transparent), 0 12px 32px -20px color-mix(in srgb, var(--shadow) 30%, transparent);
+    --glass-dark: var(--plum);
   }
 
   /* =====================================================================
@@ -119,39 +134,34 @@
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    font: inherit; font-weight: 800; font-size: 0.98rem; text-decoration: none; text-align: left;
-    padding: 12px 18px; border-radius: 16px; cursor: pointer; color: var(--plum);
-    background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    transition: background 160ms ease, transform 160ms ease, color 160ms ease;
+    font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.3; text-decoration: none; text-align: left;
+    min-height: 44px; padding: 10px 16px; border-radius: var(--radius-s); cursor: pointer; color: var(--plum);
+    background: var(--paper); border: 1px solid color-mix(in srgb, var(--plum) 18%, transparent);
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  .btn:hover { background: var(--glass-hover); transform: translateY(-1px); }
-  .btn-main {
-    color: var(--paper); border-color: rgba(255,255,255,.35);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--berry-2) 95%, transparent), color-mix(in srgb, var(--berry-3) 95%, transparent));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 28px -10px color-mix(in srgb, var(--berry) 60%, transparent);
-  }
-  .btn-main:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--berry-hover) 98%, transparent), color-mix(in srgb, var(--plum) 95%, transparent)); }
+  .btn:hover { border-color: var(--berry); color: var(--berry); }
+  .btn-main { color: var(--paper); background: var(--berry); border-color: var(--berry); }
+  .btn-main:hover { color: var(--paper); background: var(--plum); border-color: var(--plum); }
   .text-link { font-weight: 800; color: var(--berry); }
 
   /* =====================================================================
      [CSS-03 HEADER]
      ===================================================================== */
   .bar { position: sticky; top: 12px; z-index: 10; margin-top: 12px; }
-  .bar-inner { height: var(--header-h); display: flex; align-items: center; gap: 28px; padding: 0 10px 0 24px; border-radius: 999px; }
+  .bar-inner { height: var(--header-h); display: flex; align-items: center; gap: 32px; padding: 0 9px 0 22px; border-radius: var(--radius); }
   .wordmark { font-weight: 900; font-size: 1.1rem; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
   .tabs { display: flex; gap: 24px; margin-right: auto; }
-  .tabs a { text-decoration: none; font-weight: 700; color: var(--muted); padding: 6px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tabs a { text-decoration: none; font-weight: 700; color: var(--muted); font-size: 0.98rem; padding: 8px 0 6px; border-bottom: 2px solid transparent; white-space: nowrap; }
   .tabs a:hover { color: var(--plum); }
   .tabs a[aria-current="page"] { color: var(--plum); border-bottom-color: var(--berry); }
   .tabs a.hint { color: var(--plum); border-bottom-color: var(--rose); }   /* lit up from a card on Home ([JS-17]) */
   .pill {
     display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
-    background: var(--plum); color: var(--rose); text-decoration: none;
-    font-weight: 800; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px;
+    background: var(--plum); color: var(--paper); text-decoration: none;
+    font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: var(--radius-s);
   }
   .pill:hover { background: var(--berry); color: var(--paper); }
-  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 25%, transparent); }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; }
   .pill .short { display: none; }
 
   /* =====================================================================
@@ -175,13 +185,12 @@
   .scroll-cue svg { width: 16px; height: 16px; }
   .hero-text { display: flex; flex-direction: column; }
   /* sizes use the smaller of width (vw) and height (vh), so the hero fits short laptop screens too */
-  .name { font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; font-size: clamp(2.5rem, min(5.4vw, 8.6vh), 5.6rem); margin: 0 0 clamp(4px, 1vh, 8px); }
+  .name { font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; font-size: clamp(2.5rem, min(5.4vw, 8.6vh), 5.6rem); margin: 0 0 clamp(4px, 1vh, 8px); }
   .headline { font-size: clamp(0.98rem, min(1.3vw, 2.1vh), 1.2rem); font-weight: 700; color: var(--muted); margin: 0 0 clamp(8px, 1.6vh, 14px); }
-  /* the call to action under the name: bigger, with a rose marker highlight. Animated in [CSS-13 MOTION]. */
+  /* the line under the name: what I'm looking for */
   .cta-line {
-    display: inline-block; align-self: flex-start; width: fit-content; margin: 0; padding: 0 .12em; transform-origin: left center;
-    font-size: clamp(1.35rem, min(2.5vw, 3.9vh), 2.2rem); font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; color: var(--berry);
-    background: linear-gradient(transparent 56%, color-mix(in srgb, var(--paper) 88%, transparent) 56% 96%, transparent 96%) no-repeat 0 0 / 100% 100%;
+    margin: 0; color: var(--berry);
+    font-size: clamp(1.4rem, min(2.4vw, 3.9vh), 2.1rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em;
   }
 
   /* =====================================================================
@@ -202,7 +211,7 @@
                   radial-gradient(circle 12px at calc(100% - var(--stub)) 100%, #0000 11.5px, #000 12px);
             mask-composite: intersect;
   }
-  .pass:hover { transform: perspective(1100px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.012); transition-duration: .25s, .35s; }
+  .pass:hover { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition-duration: .25s, .35s; }
   /* .stub-torn = the flying copy of the stub ([JS-16]), so it keeps the same text styles */
   .pass dl, .pass dd, .stub-torn dl, .stub-torn dd { margin: 0; }
   .pass dt, .stub-torn dt { font-weight: 700; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.1em; color: var(--plum); }   /* label on top */
@@ -211,8 +220,8 @@
   /* left part: title + fields. The class box sits bottom right, like a seat number. */
   .pass-left { padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + 4px); display: flex; flex-direction: column; }
   .pass-heading {
-    margin: 0 0 clamp(12px, 2.4vh, 22px); text-align: center; text-transform: uppercase;
-    font-weight: 700; letter-spacing: 0.5em; font-size: 1.08em; color: var(--berry);
+    margin: 0 0 clamp(12px, 2.4vh, 22px); text-transform: uppercase;
+    font-weight: 700; letter-spacing: 0.24em; font-size: 1.08em; color: var(--berry);
   }
   .pass-fields {
     flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-content: space-between;
@@ -223,7 +232,7 @@
   .f-date { grid-area: date; } .f-stay { grid-area: stay; } .f-flight { grid-area: flight; }
   .seat {
     grid-area: seat; align-self: end; text-align: center; padding: 6px 14px 8px;
-    border: 2px solid var(--plum); border-radius: 6px;
+    border: 1.5px solid var(--plum); border-radius: 8px;
   }
   .seat dt { font-weight: 400; letter-spacing: 0.1em; font-size: 0.85em; }
   .seat dd { font-weight: 700; font-size: 1.45em; line-height: 1.1; color: var(--berry); }
@@ -258,37 +267,37 @@
     box-shadow: 0 18px 40px color-mix(in srgb, var(--plum) 22%, transparent);
   }
 
-  /* [CSS-05b EMAIL-CTA]  handwritten note + the three email buttons under the pass */
-  .email-cta { margin-top: clamp(4px, 1vh, 10px); }
-  .handnote {
-    display: flex; align-items: flex-end; gap: 4px; margin: 0 0 2px 10px; width: max-content;
-    font-family: "Caveat", cursive; font-weight: 700; font-size: clamp(1.3rem, min(1.7vw, 2.9vh), 1.6rem); line-height: 1;
-    color: var(--berry); transform: rotate(-2.5deg); transform-origin: left bottom;
-  }
-  .email-note { margin: clamp(6px, 1.2vh, 10px) 0 0 4px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
-  .hand-arrow { width: clamp(42px, 4vw, 56px); height: auto; margin-bottom: -10px; }
+  /* [CSS-05b EMAIL-CTA]  the three email buttons under the pass */
+  .email-cta { margin-top: clamp(12px, 2.2vh, 20px); }
+  .email-title { margin: 0 0 8px; font-size: 1rem; font-weight: 800; }
+  .email-note { margin: clamp(6px, 1.2vh, 10px) 0 0; font-size: 0.88rem; color: var(--muted); }
   .options { display: grid; gap: 8px; }
-  .options-row { display: flex; flex-wrap: wrap; }
-  .options-row .option { flex: 1 1 auto; font-size: 0.9rem; padding: clamp(7px, 1.2vh, 10px) 14px; }
+  .options-row { display: flex; }
+  .options-row .option { flex: 1 1 auto; font-size: 0.9rem; padding: 8px 14px; }
   .option { justify-content: space-between; }
   .option .arrow { width: 15px; height: 15px; flex: none; }
-  @media (min-width: 961px) and (max-width: 1400px) {   /* keep the three buttons on one row */
-    .options-row .option { font-size: 0.8rem; padding-inline: 12px; }
+  @media (min-width: 1121px) and (max-width: 1400px) {   /* keep the three buttons on one row */
+    .options-row .option { font-size: 0.84rem; padding-inline: 11px; justify-content: center; }
     .options-row .option .arrow { display: none; }
+  }
+  @media (min-width: 1121px) and (max-width: 1290px) {   /* smaller tiles, so the board fits its frame */
+    .board .flap { font-size: 0.76rem; }
+    .board .b-time { font-size: 0.85rem; }
+    .board .status { font-size: 0.76rem; }
   }
 
 
   /* pink band at the top of the email popup ([HTML-07]) */
   .pass-band {
     display: flex; align-items: center; gap: 10px; padding: 9px 22px;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--berry) 96%, transparent), color-mix(in srgb, var(--berry-2) 90%, transparent)); color: var(--paper);
+    background: var(--berry); color: var(--paper);
     font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
   }
   .pass-band svg { width: 18px; height: 18px; flex: none; }
   .pass-band .flight { margin-left: auto; font-family: var(--mono); letter-spacing: 0.06em; }
 
   /* Contact tab uses a simple version */
-  .pass-main { padding: 20px 22px 22px; }
+  .pass-main { padding: 28px; }
   .pass-title { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.01em; margin: 0 0 4px; }
   .pass-hint { color: var(--muted); font-size: 0.95rem; margin: 0 0 14px; }
 
@@ -297,25 +306,24 @@
      ===================================================================== */
   .board {
     color: var(--paper); border-radius: var(--radius); padding: 20px 20px 14px; display: flex; flex-direction: column;
-    background: var(--glass-dark); border: 1px solid rgba(255,255,255,.16);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 24px 60px -20px color-mix(in srgb, var(--plum) 60%, transparent);
+    background: var(--glass-dark);
+    box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--plum) 70%, transparent);
   }
   .board-head { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(6px, 1.2vh, 12px); }
   .board-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--rose); display: grid; place-items: center; flex: none; }
   .board-icon svg { width: 24px; height: 24px; }
   .board-title { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1; }
-  .board-title small { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,.55); letter-spacing: 0; margin-top: 3px; }
-  .board-clock { margin-left: auto; font-family: var(--mono); font-size: 1.15rem; color: var(--rose); background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 8px; }
+  .board-title small { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,.72); letter-spacing: 0; line-height: 1.3; margin-top: 4px; }
+  .board-clock { margin-left: auto; font-family: var(--mono); font-size: 1.15rem; color: var(--rose); background: rgba(255,255,255,.08); padding: 4px 10px; border-radius: 8px; }
 
   .board-table { width: 100%; flex: 1; border-collapse: separate; border-spacing: 0 5px; }   /* flex: 1 lets the rows fill the board */
-  .board-table th { text-align: left; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,.5); padding: 0 8px 4px 10px; }
-  .board-table td { padding: clamp(4px, 0.8vh, 7px) 8px clamp(4px, 0.8vh, 7px) 10px; background: rgba(0,0,0,.22); vertical-align: middle; }
+  .board-table th { text-align: left; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,.7); padding: 0 8px 4px 14px; }
+  .board-table td { padding: clamp(4px, 0.8vh, 7px) 8px clamp(4px, 0.8vh, 7px) 14px; background: rgba(255,255,255,.055); vertical-align: middle; }
   .board-table td:first-child { border-radius: 10px 0 0 10px; }
   .board-table td:last-child { border-radius: 0 10px 10px 0; }
-  .b-time { font-family: var(--mono); font-weight: 600; white-space: nowrap; color: var(--board-ink); font-size: 0.95rem; }
+  .b-time { width: 1%; font-family: var(--mono); font-weight: 600; white-space: nowrap; color: var(--board-ink); font-size: 0.95rem; }
   .b-dest { white-space: nowrap; }
-  .b-note { display: block; font-size: 0.78rem; color: rgba(255,255,255,.6); margin-top: 4px; white-space: normal; }
+  .b-note { display: block; font-size: 0.78rem; color: rgba(255,255,255,.75); margin-top: 4px; white-space: normal; }
 
   /* one tile per letter, with the split line across the middle */
   .flaps { display: inline-flex; gap: 2px; }
@@ -335,14 +343,14 @@
   .status.boarding { color: var(--plum); background: var(--board-ink); padding: 3px 8px; border-radius: 6px; }
   .status.confirmed { color: #9fe0c0; }
   .status.current { color: var(--board-ink); }
-  .status.departed { color: rgba(255,255,255,.45); }
+  .status.departed { color: rgba(255,255,255,.68); }
 
   /* the next departure: the internship */
   .board-table tr.next td { background: color-mix(in srgb, var(--rose) 20%, transparent); padding-top: clamp(6px, 1.1vh, 10px); padding-bottom: clamp(6px, 1.1vh, 10px); }
   .board-table tr.next .flap { color: var(--plum); background: linear-gradient(180deg, var(--flap-next-top) 0 49.5%, var(--flap-next-bot) 50.5% 100%); }
   .board-table tr.next .flap::after { background: color-mix(in srgb, var(--plum) 35%, transparent); }
   .board-table tr.next .b-note { color: var(--board-ink); font-weight: 700; }
-  .board-table tr.past td { opacity: .7; }
+  .board-table tr.past .flap { color: color-mix(in srgb, var(--board-ink) 78%, transparent); }
   /* hover / focus: the row lights up and shows its detail line ([JS-07]) */
   .board-table tbody tr { outline: none; }
   .board-table tbody tr td { transition: background-color .2s, opacity .2s; }
@@ -359,14 +367,15 @@
      decides which suitcase is in front ([JS-14]). Touch, trackpad and
      arrow keys scroll it too.
      ===================================================================== */
-  .claim { margin: 8px 0 28px; scroll-margin-top: calc(var(--header-h) + 28px); }
+  .claim { margin: 24px 0 72px; scroll-margin-top: calc(var(--header-h) + 28px); }
   .claim-head { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; }
-  .claim-sign {
-    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 9px;
-    background: var(--plum); color: var(--rose); font-weight: 800; font-size: 0.85rem; white-space: nowrap; flex: none;
-  }
-  .claim-sign svg { width: 20px; height: 20px; }
-  .claim-title { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.01em; }
+  .claim-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--plum); color: var(--rose); display: grid; place-items: center; flex: none; }
+  .claim-icon svg { width: 22px; height: 22px; }
+  .claim-title { margin: 0; }
+  .bag-nav { margin-left: auto; display: flex; gap: 8px; }   /* previous / next suitcase */
+  .bag-nav button { width: 44px; height: 44px; padding: 0; }
+  .bag-nav svg { width: 18px; height: 18px; }
+  .bag-nav button:disabled { opacity: .35; cursor: default; border-color: color-mix(in srgb, var(--plum) 18%, transparent); color: var(--plum); }
 
   .baggage-window {
     overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
@@ -374,7 +383,7 @@
             mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   .baggage-window::-webkit-scrollbar { display: none; }
-  .carousel { display: flex; align-items: flex-end; width: max-content; margin: 0; padding: 0 3vw 4px; }   /* room for the feet */   /* bags of different heights stand on the belt */
+  .carousel { display: flex; align-items: flex-end; width: max-content; min-height: 176px; margin: 0; padding: 0 3vw 4px; }   /* room for the feet */   /* bags of different heights stand on the belt */
 
   /* one hard-shell suitcase in tinted liquid glass (same blur, edge and cursor light as .glass):
        shell   tinted glass, soft light from above, faint vertical grooves (.bag); ::after = light that follows the cursor ([JS-13])
@@ -456,228 +465,235 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -10px color-mix(in srgb, var(--plum) 60%, transparent);
   }
 
-  /* About: heading on top, then the paragraphs split over two columns of about
-     the same length ([JS-10]), both starting on the same line. One text size. */
-  .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin: 0 0 48px; }
+  /* About me and Skill tracker cards. The text comes from the sheet ([JS-10]). */
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin: 0 0 72px; }
   .card { padding: 30px 36px 32px; display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease; }
   .card .section-title { margin: 0 0 14px; }
   .card-text { display: grid; gap: 14px; margin: 0 0 18px; flex: 1; align-content: start; }
   .card-text p { margin: 0; }
+  .top-skills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }   /* my most used skills, from the sheet */
+  .top-skills li { padding: 6px 12px; border-radius: 8px; background: var(--blush); color: var(--berry-3); font-size: 0.9rem; font-weight: 700; }
   .card-link { align-self: flex-start; }
   .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card is clickable */
-  .card:hover, .card:focus-within { transform: translateY(-4px); border-color: color-mix(in srgb, var(--berry) 35%, transparent); }
+  .card:hover, .card:focus-within { border-color: var(--berry); }
   .card:hover .card-link { color: var(--berry); }
-  /* each paragraph from the sheet gets its own column, all starting at the same height */
   .section-title { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; margin: 0 0 6px; }
 
   /* =====================================================================
      [CSS-08 TRACKER]
      ===================================================================== */
-  .page-head { padding: 32px 0 24px; }
-  .page-head .lede { max-width: 80ch; }
+  .page-head { padding: clamp(32px, 6vh, 64px) 0 32px; }
   .page-title { font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0 0 12px; }
-  .lede { color: var(--muted); max-width: 58ch; }
+  .lede { color: var(--muted); max-width: var(--read); font-size: 1.06rem; }
 
-  .tracker-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); padding: 4px 0 56px; align-items: start; }
+  .tracker-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: clamp(24px, 3.4vw, 48px); padding: 0 0 72px; align-items: start; }
   .skills-panel { position: sticky; top: calc(var(--header-h) + 32px); padding: 20px 16px 14px; }
   .skills-panel .panel-title { margin: 0 0 8px 8px; }
   .panel-title { font-size: 1.3rem; font-weight: 900; margin: 0 0 2px; }
   .skills { list-style: none; margin: 0; padding: 0; }
-  .skill-btn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px; border-bottom: 1px solid rgba(255,255,255,.6); border-radius: 12px; }
-  .skill-btn:hover { background: var(--glass-hover); }
+  .skill-btn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 8px 10px; border-radius: 10px; }
+  .skill-btn:hover { background: var(--blush); }
   .skill-btn:focus-visible { outline: 3px solid var(--berry); outline-offset: -3px; }
-  .skill-btn[aria-pressed="true"] { background: var(--plum); color: var(--paper); }
+  .skill-btn[aria-pressed="true"], .skill-btn[aria-pressed="true"]:hover { background: var(--plum); color: var(--paper); }
   .skill-btn[aria-pressed="true"] .mark { background: var(--rose); }
   .skill-btn[aria-pressed="true"] .skill-count { color: var(--rose); }
   .skill-name { font-weight: 700; }
   .marks { display: flex; gap: 4px; align-items: center; }
-  .mark { width: 11px; height: 11px; border-radius: 3px; background: var(--berry); }
+  .mark { width: 9px; height: 9px; border-radius: 3px; background: var(--berry); }
   .skill-count { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); min-width: 1.4em; text-align: right; margin-left: 6px; }
 
   .project-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 16px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .filter { font: inherit; font-size: 0.93rem; font-weight: 700; padding: 7px 15px; color: var(--plum); cursor: pointer; border-radius: 999px;
-    background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-  .filter:hover { background: var(--glass-hover); }
-  .filter[aria-pressed="true"] { background: var(--plum); color: var(--paper); }
   .showing { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.93rem; }
   .clear { font: inherit; font-weight: 800; font-size: 0.93rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--berry); }
 
   /* two columns that fill top to bottom, so cards keep their own height */
-  .group + .group { margin-top: 28px; }
-  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; padding-left: 14px; border-left: 4px solid var(--inst, var(--plum)); }
-  .group-title { font-size: 1.25rem; font-weight: 900; color: var(--inst, var(--plum)); }
+  .group + .group { margin-top: 48px; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 16px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--plum) 16%, transparent); }
+  .group-title { font-size: 1.4rem; letter-spacing: -0.02em; font-weight: 900; color: var(--inst, var(--plum)); }
   .group-about { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
   .group-count { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
-  .group-note { width: 100%; color: var(--muted); font-size: 0.88rem; font-style: italic; }
-  .projects { list-style: none; margin: 0; padding: 0; columns: 330px 3; column-gap: 16px; }   /* up to 3 columns on wide screens */
+  .group-note { width: 100%; color: var(--muted); font-size: 0.9rem; }
+  .projects { list-style: none; margin: 0; padding: 0; columns: 330px 2; column-gap: 16px; }
   .project { break-inside: avoid; margin: 0 0 16px; padding: 22px 22px 20px; }
   .meta { font-size: 0.88rem; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
   .project h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 8px; }
   .project .brief { color: var(--muted); font-size: 0.92rem; margin: 0 0 6px; }
   .project .did { margin: 0 0 12px; }
-  .project .result { background: color-mix(in srgb, var(--rose) 45%, transparent); border: 1px solid rgba(255,255,255,.7); padding: 8px 12px; border-radius: 12px; font-weight: 700; margin: -4px 0 12px; }
+  .project .result { background: var(--blush); padding: 10px 14px; border-radius: var(--radius-s); font-weight: 700; margin: 0 0 14px; }
   .project-link { padding: 8px 14px; font-size: 0.9rem; margin: 0 0 12px; }
   .project-link .arrow { width: 14px; height: 14px; }
   .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
-  .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--berry) 45%, transparent); color: var(--berry); background: rgba(255,255,255,.55); cursor: pointer; }
+  .tag { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; border: 0; color: var(--berry-3); background: var(--blush); cursor: pointer; }
   .tag:hover, .tag.on { background: var(--berry); color: var(--paper); }
   .empty { color: var(--muted); padding: 22px; border: 2px dashed color-mix(in srgb, var(--berry) 25%, transparent); border-radius: var(--radius); }
 
   /* =====================================================================
      [CSS-09 CV]  laid out like my Word CV: section name on the left, content on the right
      ===================================================================== */
-  .cv { margin: 0 0 56px; padding: 8px 32px; columns: 2 620px; column-gap: 48px; }   /* two columns on wide screens */
-  .cv-section { break-inside: avoid; display: grid; gap: 10px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.75); }
+  .cv { margin: 0 0 72px; padding: 12px clamp(20px, 3.4vw, 48px); }
+  .cv-section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px 40px; padding: 32px 0; border-bottom: 1px solid var(--rule); }
   .cv-section:last-child { border-bottom: 0; }
-  .cv-heading { font-size: 0.95rem; font-weight: 900; color: var(--berry); letter-spacing: 0.02em; padding-top: 2px; }
-  .cv-entry + .cv-entry { margin-top: 14px; }
-  .cv-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .cv-heading { font-size: 1.15rem; font-weight: 900; line-height: 1.35; color: var(--berry); letter-spacing: -0.01em; }
+  .cv-entry + .cv-entry { margin-top: 24px; }
+  .cv-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; }   /* title and dates, place underneath */
   .cv-line strong { font-weight: 800; }
-  .cv-where { color: var(--plum); }
-  .cv-where::before { content: "·"; margin-right: 10px; color: var(--muted); }
-  .cv-when { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
-  .cv-detail { color: var(--muted); margin: 2px 0 0; }
-  .cv-entry ul { margin: 6px 0 0; padding-left: 18px; max-width: 80ch; }
-  .cv-entry li { margin: 3px 0; }
-  .cv-rows { display: grid; gap: 6px; }
-  .cv-rows p strong { font-weight: 800; margin-right: 8px; }
-  .cv-pdf { margin: 14px 0 0; }
-  #cv .page-head { grid-template-columns: 1fr; }
-  #cv .lede { max-width: 110ch; }
+  .cv-where { grid-column: 1; color: var(--muted); font-weight: 600; }
+  .cv-when { grid-column: 2; grid-row: 1; color: var(--muted); font-weight: 700; font-size: 0.95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cv-detail { max-width: var(--read); margin: 4px 0 0; }
+  .cv-entry ul { margin: 8px 0 0; padding-left: 18px; max-width: 74ch; }
+  .cv-entry li { margin: 5px 0; }
+  .cv-entry li::marker { color: var(--berry); }
+  .cv-rows { display: grid; gap: 14px; }
+  .cv-rows p { max-width: 74ch; }
+  .cv-rows p strong { display: block; font-weight: 800; }
+  .cv-text { max-width: var(--read); }
+  .cv-pdf { margin: 20px 0 0; }
 
   /* =====================================================================
      [CSS-10 CONTACT]
      ===================================================================== */
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 0 0 64px; align-items: start; }
-  .contact { padding: 26px 28px; display: flex; flex-direction: column; gap: 10px; font-size: clamp(1.5rem, 3.4vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 0 0 72px; align-items: stretch; }
+  .contact { padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 14px; font-size: clamp(1.3rem, 2.7vw, 2.1rem); font-weight: 900; letter-spacing: -0.025em; }
+  .contact a { width: fit-content; text-decoration-thickness: 2px; text-decoration-color: var(--rose); }
+  .contact a:hover { color: var(--berry); text-decoration-color: currentColor; }
 
   /* =====================================================================
      [CSS-11 FOOTER]
      ===================================================================== */
-  footer { border-top: 1px solid rgba(255,255,255,.7); }
+  footer { border-top: 1px solid var(--rule); }
   footer p { padding: 20px 0 36px; color: var(--muted); font-size: 0.92rem; }
 
   /* =====================================================================
      [CSS-12 SMALL SCREENS]
      ===================================================================== */
-  @media (max-width: 1100px) {
-    .tracker-layout { grid-template-columns: 1fr; }
-    .skills-panel { position: static; }
-  }
-  @media (max-width: 960px) {
-    .hero-grid, .contact-grid, .cards { grid-template-columns: 1fr; }
+  @media (max-width: 1240px) {        /* short pill, so the menu always has room */
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
-  @media (max-width: 640px) {
-    .bar { position: static; }
-    .bar-inner { flex-wrap: wrap; height: auto; padding: 12px 16px 10px; gap: 8px 18px; border-radius: 24px; }
-    .tabs { order: 3; width: 100%; gap: 14px; overflow-x: auto; }
-    .tabs a { font-size: 0.95rem; }
-    .pass { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
-    .pass-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "passenger flight" "origin dest" "date stay" "seat seat"; }
+  @media (max-width: 1120px) {        /* tablets and small windows: one column */
+    .hero { min-height: 0; padding-top: 32px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .scroll-cue { display: none; }
+    .claim { margin-top: 56px; }
+    /* the skills become a row of buttons you can swipe, so the projects are right there */
+    .tracker-layout { grid-template-columns: minmax(0, 1fr); }
+    .skills-panel { padding: 0; }
+    .skills-panel .panel-title { margin: 0 0 10px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-btn { width: auto; display: flex; gap: 8px; padding: 8px 14px; white-space: nowrap; background: var(--paper); border: 1px solid color-mix(in srgb, var(--plum) 18%, transparent); }
+    .mark { display: none; }
+    .skill-count { margin: 0; min-width: 0; }
+  }
+  @media (max-width: 800px) {
+    .contact-grid, .cards { grid-template-columns: minmax(0, 1fr); }
+    .cv-section { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
+  }
+  @media (max-width: 740px) {
+    .bar { top: 8px; margin-top: 8px; }
+    .bar .wrap { padding: 0 10px; }
+    .bar-inner { flex-wrap: wrap; height: auto; padding: 8px 8px 4px 14px; gap: 2px 12px; }
+    .wordmark { margin-right: auto; }
+    .pill { font-size: 0.82rem; padding: 8px 12px; }
+    .tabs { order: 3; width: 100%; margin: 0; padding-right: 6px; justify-content: space-between; gap: 12px; }
+    .tabs a { font-size: 0.95rem; padding: 10px 0 7px; }
+    html { scroll-padding-top: 112px; }
+    .name { font-size: clamp(2.9rem, 14.5vw, 4rem); }
+    .headline { font-size: 1.05rem; }
+    .pass { grid-template-columns: minmax(0, 1fr); font-size: 0.88rem; -webkit-mask: none; mask: none; margin-top: 20px; }
+    .pass-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; grid-template-areas: "passenger flight" "origin dest" "date stay" "seat seat"; }
     .seat { justify-self: start; }
     .barcode-v { display: none; }
-    .pass-stub { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--plum) 25%, transparent); }
+    .pass-stub { border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--plum) 25%, transparent); padding-inline: var(--pad); touch-action: pan-y; }
+    .pass-left { padding-left: var(--pad); }
     .stub-plane, .stub-route, .scissors { display: none; }
-    .stub { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; border: 0; }
+    .stub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 0; padding: 0; border: 0; }
     .stub-msg { grid-column: 1 / -1; }
     .options-row { flex-direction: column; }
-    .options-row .option { min-height: 0; }
-    .board { padding: 16px 10px 12px; overflow: hidden; }
+    .board { padding: 16px 10px 10px; overflow: hidden; }
     .board-title small { display: none; }
-    .flap { width: 1.3em; font-size: 0.78rem; }
+    .board-table th { padding-left: 10px; }
+    .board-table td { padding: 9px 6px 9px 10px; }
+    .b-time { font-size: 0.86rem; }
+    .flap { width: 1.42em; font-size: 0.86rem; }
     .flaps { gap: 1px; }
     .board-table th:last-child, .board-table td:last-child { display: none; }
     .board-table td.b-dest { border-radius: 0 10px 10px 0; }
     /* phones: swipe through the bags */
-    .baggage-window { scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; }
-    .bag { width: calc(var(--w, 290px) * .8); scroll-snap-align: center; }
-    .hero { min-height: 0; }
-    .cv { padding: 4px 18px; }
-    .cv-section { grid-template-columns: 1fr; gap: 8px; }
-    .cv-when { margin-left: 0; width: 100%; }
+    .claim-icon { display: none; }
+    .baggage-window { scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; margin: 0 calc(var(--gutter) * -1); border-radius: 0; }
+    .bag { width: calc(var(--w, 290px) * .85); margin-right: 18px; scroll-snap-align: start; }
+    .baggage-window { scroll-padding-left: var(--gutter); }
+    .carousel { padding: 0 var(--gutter) 4px; }
+    .card { padding: 24px 22px; }
+    .project { padding: 20px; }
     .projects { columns: 1; }
+    .group-count { display: none; }
     .showing { margin-left: 0; width: 100%; }
+    .cv-line { grid-template-columns: minmax(0, 1fr); }
+    .cv-when { grid-column: 1; grid-row: auto; }
+    .contact { padding: 24px 22px; } .pass-main { padding: 24px 22px; }
+    /* skills: one row to swipe */
+    .skills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter); }
+    .skills::-webkit-scrollbar { display: none; }
   }
+
+  @media (max-width: 380px) {         /* the smallest phones */
+    .pill-dot { display: none; }
+    .pill { font-size: 0.78rem; padding: 8px 10px; }
+    .bar-inner { padding-left: 12px; column-gap: 8px; }
+    .flap { font-size: 0.78rem; }
+  }
+  @media (max-width: 345px) { .flap { font-size: 0.62rem; } .b-time { font-size: 0.8rem; } }
 
   @media (prefers-reduced-motion: reduce) { .pass, .pass:hover { transform: none; transition: none; } }
 
   /* Short laptop screens (browser bars, display scaling): keep the hero on one screen. */
-  @media (min-width: 961px) and (max-height: 680px) {
+  @media (min-width: 1121px) and (max-height: 720px) {
     .scroll-cue { display: none; }
-    .headline { display: none; }   /* the pass already says the rest */
+    .email-note { display: none; }
   }
 
   /* =====================================================================
      [CSS-13 MOTION]
      ===================================================================== */
   @media (prefers-reduced-motion: no-preference) {
-    /* call to action: letters spread out, the marker sweeps in, then it breathes gently */
-    .cta-line { animation: cta-spread 1.4s cubic-bezier(.2,.8,.2,1) .3s both, cta-mark .9s ease-out 1.1s both, cta-breathe 3.8s ease-in-out 2.4s infinite; }
-    @keyframes cta-spread { from { letter-spacing: -0.09em; opacity: 0; } to { letter-spacing: -0.02em; opacity: 1; } }
-    @keyframes cta-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
-    @keyframes cta-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     /* Baggage claim: the bags drop onto the belt one by one when it scrolls into view */
     .reveal .claim-head { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease; }
     .reveal .bag { opacity: 0; transform: translateY(-46px); }
     .reveal.in .claim-head { opacity: 1; transform: none; }
     .reveal.in .bag { opacity: 1; transform: none; transition: opacity 420ms ease calc(var(--i) * 110ms + 150ms), transform 620ms cubic-bezier(.3,1.35,.5,1) calc(var(--i) * 110ms + 150ms), box-shadow 260ms ease; }
     .reveal.in .bag.active { transform: translateY(-10px); }
-    .scroll-cue svg { animation: nudge 1.8s ease-in-out infinite; }
     /* suitcases: the tag swings when you point at a bag */
     .bag:hover .bag-tag { animation: sway 1.2s ease-in-out; }
     @keyframes sway { 20% { transform: rotate(5deg); } 45% { transform: rotate(-3.5deg); } 70% { transform: rotate(1.5deg); } 100% { transform: none; } }
-    @keyframes nudge { 50% { transform: translateY(3px); } }
-    .panel:not([hidden]) { animation: rise 380ms cubic-bezier(.2,.7,.2,1) both; }
-    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .pill-dot { animation: pulse 2.4s ease-in-out infinite; }
-    .status.boarding { animation: blink 1.6s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: .55; } }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 6px transparent; } }
   }
 
   /* =====================================================================
-     [CSS-14 LIQUID GLASS]
-     .glass = frosted panel. Project cards (.project) use the same look.
-     The ::after layer is the soft light that follows the cursor ([JS-13]).
+     [CSS-14 PANELS]
+     .glass = white panel. Project cards (.project) use the same look.
      ===================================================================== */
   .glass, .project {
     position: relative; isolation: isolate; border-radius: var(--radius);
     background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
-  .glass::after, .project::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    background:
-      radial-gradient(420px circle at var(--mx, 15%) var(--my, -10%), rgba(255,255,255,.55), transparent 55%),
-      linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%);
-  }
-  .bar-inner.glass { --glass: rgba(255, 255, 255, 0.55); }
+  .bar-inner.glass { --glass: rgba(255, 255, 255, 0.86); --glass-blur: blur(18px); }
   .skills-panel.glass { position: sticky; }   /* keep the skills list in view while scrolling */
-  @media (max-width: 1100px) { .skills-panel.glass { position: relative; top: 0; } }
+  @media (max-width: 1120px) {                /* no panel around the skill buttons */
+    .skills-panel.glass { position: static; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 
-  /* Colour fields behind the glass */
-  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
-  .field { position: absolute; border-radius: 50%; }
-  .field-1 { width: 62vw; height: 62vw; left: -14vw; top: -22vw; background: radial-gradient(circle, color-mix(in srgb, var(--field-a) 90%, transparent), transparent 68%); }
-  .field-2 { width: 52vw; height: 52vw; right: -16vw; top: -6vw; background: radial-gradient(circle, color-mix(in srgb, var(--berry) 42%, transparent), transparent 68%); }
-  .field-3 { width: 58vw; height: 58vw; left: 18vw; bottom: -30vw; background: radial-gradient(circle, color-mix(in srgb, var(--field-b) 70%, transparent), transparent 68%); }
-  .field-4 { width: 36vw; height: 36vw; left: 40vw; top: 18vh; background: radial-gradient(circle, color-mix(in srgb, var(--field-c) 75%, transparent), transparent 68%); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .field-1 { animation: drift-a 26s ease-in-out infinite alternate; }
-    .field-2 { animation: drift-b 32s ease-in-out infinite alternate; }
-    .field-3 { animation: drift-a 38s ease-in-out infinite alternate-reverse; }
-    .field-4 { animation: drift-b 22s ease-in-out infinite alternate-reverse; }
-    @keyframes drift-a { to { transform: translate(8vw, 6vh) scale(1.08); } }
-    @keyframes drift-b { to { transform: translate(-7vw, 8vh) scale(0.94); } }
+  /* Two soft colours behind everything: pink top left, a little lilac bottom right */
+  .backdrop {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(70vmax 55vmax at 0% -10%, color-mix(in srgb, var(--field-a) 48%, transparent), transparent 70%),
+      radial-gradient(60vmax 50vmax at 105% 110%, color-mix(in srgb, var(--field-b) 32%, transparent), transparent 70%),
+      var(--bg);
   }
   /* Browsers without frosted glass get a solid, readable panel instead */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass, .project, .btn, .filter { background: rgba(255,255,255,.9); }
-    .board { background: color-mix(in srgb, var(--plum) 96%, transparent); }
+    .glass, .project { background: rgba(255,255,255,.95); }
   }
 
   /* =====================================================================
@@ -685,7 +701,7 @@
      ===================================================================== */
   .mail-dialog { border: 0; padding: 0; background: transparent; width: min(500px, calc(100% - 32px)); color: var(--plum); }
   .mail-dialog::backdrop { background: color-mix(in srgb, var(--plum) 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .mail-card { border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.88); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--plum) 55%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .mail-card { border-radius: var(--radius); overflow: hidden; background: var(--paper); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--plum) 55%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
   .mail-body { position: relative; padding: 20px 24px 24px; }
   .mail-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--glass-edge); background: rgba(255,255,255,.7); color: var(--plum); cursor: pointer; display: grid; place-items: center; }
   .mail-close svg { width: 18px; height: 18px; }
@@ -706,7 +722,7 @@
 
 
   /* =====================================================================
-     [CSS-15 THEMES]  other colour palettes to try. Open the site with
+     [CSS-16 THEMES]  other colour palettes to try. Open the site with
      ?theme=bordeaux, ?theme=champagne or ?theme=ink to preview one ([JS-18]).
      The default (no theme) is the pink above. To make one the default,
      copy its values into :root.
@@ -715,21 +731,21 @@
     --bg: #f7f1ee; --plum: #24121a; --berry: #7d1f3e; --berry-2: #93294d; --berry-3: #661833; --berry-hover: #6e1b37;
     --rose: #d8a7b4; --blush: #f1e6e6; --muted: #6a5a60; --rule: #e8dcdc; --shadow: #4a1426;
     --field-a: #e7b9c4; --field-b: #dcc6b8; --field-c: #f0d9c8; --board-ink: #f0cdd6;
-    --flap-top: #3a1a26; --flap-bot: #2a111b; --flap-blank-top: #301520; --flap-blank-bot: #230d17; --flap-next-top: #f6e1e6; --flap-next-bot: #e6c3cc;
+    --flap-next-top: #f6e1e6; --flap-next-bot: #e6c3cc;
     --belt-top: #3f1d2b; --bag-1: #4f1d31; --bag-1-hw: #321220; --bag-2: #a4566f; --bag-2-hw: #7a3a50; --bag-3: #dcb0bc; --bag-3-hw: #a67584; --bag-ink-light: #f8ecef;
   }
   [data-theme="champagne"] {  /* aubergine, sand and soft mauve: quiet luxury */
     --bg: #f5f0e9; --plum: #231a1f; --berry: #8a4b5c; --berry-2: #9c5a6b; --berry-3: #733d4c; --berry-hover: #7a4252;
     --rose: #dcc1b4; --blush: #efe6dc; --muted: #6e6267; --rule: #e6ddd2; --shadow: #3d2a2e;
     --field-a: #ead0c6; --field-b: #d9cdb9; --field-c: #f3dfc9; --board-ink: #ecd8cc;
-    --flap-top: #3a2b30; --flap-bot: #2a1f23; --flap-blank-top: #31242a; --flap-blank-bot: #241a1e; --flap-next-top: #f4e8df; --flap-next-bot: #e3d2c4;
+    --flap-next-top: #f4e8df; --flap-next-bot: #e3d2c4;
     --belt-top: #3b2c32; --bag-1: #4a3640; --bag-1-hw: #2f2228; --bag-2: #b08a86; --bag-2-hw: #806160; --bag-3: #e3cdbf; --bag-3-hw: #ad9282; --bag-ink-light: #f7efe9;
   }
   [data-theme="ink"] {        /* ink black and dusty rose on off-white: editorial */
     --bg: #f3f1f3; --plum: #16151d; --berry: #b04a68; --berry-2: #c25b79; --berry-3: #963b56; --berry-hover: #9c405b;
     --rose: #e7b6c4; --blush: #ece7ec; --muted: #5f5d68; --rule: #e2dfe4; --shadow: #1e1c2a;
     --field-a: #eebccb; --field-b: #c9cbe0; --field-c: #f1dbd3; --board-ink: #f1c9d5;
-    --flap-top: #2a2934; --flap-bot: #1d1c25; --flap-blank-top: #24232d; --flap-blank-bot: #1a1920; --flap-next-top: #f8e6ec; --flap-next-bot: #ebcbd5;
+    --flap-next-top: #f8e6ec; --flap-next-bot: #ebcbd5;
     --belt-top: #2b2a35; --bag-1: #23222e; --bag-1-hw: #121119; --bag-2: #b45a76; --bag-2-hw: #83394f; --bag-3: #ebc6d2; --bag-3-hw: #b88797; --bag-ink-light: #f6f0f3;
   }
   /* the small palette picker, only shown when a ?theme= link is used */
@@ -741,12 +757,9 @@
 <body>
 
 <!-- =====================================================================
-     [HTML-00 BACKGROUND]  colour fields that show through the glass
+     [HTML-00 BACKGROUND]  soft colours behind the page ([CSS-14 PANELS])
      ===================================================================== -->
-<div class="backdrop" aria-hidden="true">
-  <span class="field field-1"></span><span class="field field-2"></span>
-  <span class="field field-3"></span><span class="field field-4"></span>
-</div>
+<div class="backdrop" aria-hidden="true"></div>
 
 <!-- =====================================================================
      [HTML-01 HEADER]
@@ -763,7 +776,7 @@
     <a class="pill" id="pill" href="#contact">
       <span class="pill-dot" aria-hidden="true"></span>
       <span class="long">Looking for an unpaid 3-month internship from August 2027</span>
-      <span class="short">Unpaid internship from Aug 2027</span>
+      <span class="short">Internship from Aug 2027</span>
     </a>
   </div></div>
 </header>
@@ -779,7 +792,7 @@
         <div class="hero-text">
           <h1 class="name" id="name">Laura Thansky</h1>
           <p class="headline" id="headline">Marketing and economics student in Copenhagen</p>
-          <p class="cta-line">Help me find an internship abroad</p>
+          <p class="cta-line">Looking for an internship abroad</p>
 
           <!-- [HTML-HERO-PASS] the boarding pass. Edit the fields here.
                It tilts toward the cursor on hover ([JS-15]). -->
@@ -811,13 +824,9 @@
             </div>
           </div>
 
-          <!-- [HTML-HERO-EMAIL] the email buttons sit under the pass, with a handwritten note pointing at them -->
+          <!-- [HTML-HERO-EMAIL] the email buttons sit under the pass -->
           <div class="email-cta">
-            <p class="handnote">Pick a reason &amp; email me
-              <svg class="hand-arrow" viewBox="0 0 70 46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 8c18-6 38-2 46 12 4 7 4 14 2 20"/><path d="M44 33l8 8 7-10"/>
-              </svg>
-            </p>
+            <p class="email-title">Pick a reason and email me</p>
             <div class="options options-row" id="email-options"></div>
             <p class="email-note">I have all the details about the internship ready. Email me and I'll send them straight over.</p>
           </div>
@@ -846,11 +855,14 @@
 
       <section class="claim reveal" id="baggage" aria-labelledby="claim-title">
         <div class="claim-head">
-          <span class="claim-sign" aria-hidden="true">
+          <span class="claim-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1v1h-2v-1H9v1H7v-1H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1z"/></svg>
-            Baggage claim
           </span>
-          <h2 class="claim-title" id="claim-title">The luggage I bring with me</h2>
+          <h2 class="section-title claim-title" id="claim-title">The luggage I bring with me</h2>
+          <div class="bag-nav">
+            <button class="btn" id="bag-prev" type="button" aria-label="Previous suitcase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn" id="bag-next" type="button" aria-label="Next suitcase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
         <div class="baggage-window" id="baggage-window" tabindex="0" aria-label="Baggage claim. Move the mouse or scroll sideways to see each suitcase.">
           <dl class="carousel" id="bags"></dl>
@@ -869,7 +881,7 @@
         </section>
         <section class="card glass" data-nav="tracker" aria-labelledby="tracker-card-title">
           <h2 class="section-title" id="tracker-card-title">Skill tracker</h2>
-          <div class="card-text" id="tracker-text"></div>
+          <div class="card-text"><div id="tracker-text"></div><ul class="top-skills" id="top-skills" aria-label="My most used skills"></ul></div>
           <a class="text-link card-link" href="#tracker">See the work behind my skills</a>
         </section>
       </div>
@@ -914,7 +926,7 @@
         <div>
           <h1 class="page-title" id="cv-title">CV</h1>
           <p class="lede" id="cv-summary"></p>
-          <p class="cv-pdf"><a class="text-link" id="cv-pdf-link" href="#contact">Email me for my CV as a PDF</a></p>
+          <p class="cv-pdf"><a class="btn btn-main" id="cv-pdf-link" href="#contact">Email me for my CV as a PDF</a></p>
         </div>
       </div>
       <div class="cv glass" id="cv-list"></div>
@@ -1137,9 +1149,11 @@ const mailto = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(
    [JS-05 TABS]
    ======================================================================= */
 const TABS = ["about", "tracker", "cv", "contact"];
+const TAB_TITLES = { tracker: "Skill tracker", cv: "CV", contact: "Contact" };   // shown in the browser tab
 function route() {
   let tab = location.hash.slice(1);
   if (!TABS.includes(tab)) tab = "about";
+  document.title = (TAB_TITLES[tab] ? TAB_TITLES[tab] + ", " : "") + "Laura Thansky";
   TABS.forEach(t => {
     $(t).hidden = t !== tab;
     const link = document.querySelector(`[data-tab="${t}"]`);
@@ -1291,6 +1305,11 @@ function setupBoardRow(tr, row, tiles, note) {
 /* =======================================================================
    [JS-08 CV]  draws the CV tab from CV DATA
    ======================================================================= */
+// turns the web addresses in a CV text (github.com/..., laurathansky.github.io/...) into links
+function withLinks(text) {
+  return text.split(/((?:github\.com|laurathansky\.github\.io)\/[\w#/-]+)/).filter(Boolean).map(part =>
+    /^(github\.com|laurathansky\.github\.io)\//.test(part) ? el("a", { href: "https://" + part }, part) : document.createTextNode(part));
+}
 function renderCV() {
   $("cv-summary").textContent = CV_SUMMARY;
   const wrap = $("cv-list");
@@ -1304,8 +1323,7 @@ function renderCV() {
       const rows = el("div", { class: "cv-rows" });
       section.rows.forEach(r => {
         const line = el("p");
-        const dash = section.title === "Key skills" ? "" : "– ";   // Key skills have no dash in my Word CV
-        line.append(el("strong", {}, r.label), document.createTextNode(dash + r.text));
+        line.append(el("strong", {}, r.label), ...withLinks(r.text));
         rows.append(line);
       });
       body.append(rows);
@@ -1323,7 +1341,7 @@ function renderCV() {
         body.append(entry);
       });
     }
-    if (section.text) body.append(el("p", {}, section.text));
+    if (section.text) body.append(el("p", { class: "cv-text" }, section.text));
 
     sec.append(body);
     wrap.append(sec);
@@ -1366,7 +1384,7 @@ function readData(rows) {
    [JS-10 ABOUT]  landing page facts and the Contact tab
    ======================================================================= */
 function renderAbout(s) {
-  if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; document.title = s["Name"]; }
+  if (s["Name"]) { $("name").textContent = s["Name"]; $("wordmark").textContent = s["Name"]; }
   if (s["Headline"]) $("headline").textContent = s["Headline"];
   if (s["About"]) {   // blank lines in the sheet split the text into paragraphs
     const paras = s["About"].split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
@@ -1420,6 +1438,8 @@ function renderSkills(skills, projects) {
   state.skillRows = skills.map(skill => ({
     skill, uses: projects.filter(p => p.skills.some(s => s.toLowerCase() === skill.toLowerCase()))
   })).filter(r => r.uses.length).sort((a, b) => b.uses.length - a.uses.length);
+
+  $("top-skills").replaceChildren(...state.skillRows.slice(0, 6).map(r => el("li", {}, r.skill)));   // on the Home card
 
   const list = $("skills");
   list.replaceChildren();
@@ -1560,6 +1580,8 @@ function updateActiveBag() {
   });
   win.querySelectorAll(".bag").forEach(b => b.classList.toggle("active", b === best));
   $("belt").style.setProperty("--belt-x", win.scrollLeft);
+  $("bag-prev").disabled = win.scrollLeft < 4;
+  $("bag-next").disabled = win.scrollLeft > win.scrollWidth - win.clientWidth - 4;
 }
 
 function glide() {
@@ -1583,6 +1605,11 @@ win.addEventListener("pointerleave", () => { bagPointerX = null; updateActiveBag
 win.addEventListener("scroll", () => { if (!bagAnimating) updateActiveBag(); }, { passive: true });
 
 
+// Arrow buttons: move about two suitcases at a time
+const bagStep = dir => win.scrollBy({ left: dir * Math.min(560, win.clientWidth * 0.8), behavior: reducedMotion ? "auto" : "smooth" });
+$("bag-prev").addEventListener("click", () => bagStep(-1));
+$("bag-next").addEventListener("click", () => bagStep(1));
+
 // The "Baggage claim" cue under the hero scrolls down to the band (without changing tabs)
 $("scroll-cue").addEventListener("click", e => {
   e.preventDefault();
@@ -1596,10 +1623,10 @@ const revealObserver = new IntersectionObserver(entries => {
 document.querySelectorAll(".reveal").forEach(n => revealObserver.observe(n));
 
 /* =======================================================================
-   [JS-13 GLASS LIGHT]  moves the soft light on the glass under the cursor
+   [JS-13 BAGGAGE LIGHT]  moves the soft light on a suitcase under the cursor
    ======================================================================= */
 document.addEventListener("pointermove", e => {
-  const panel = e.target.closest && e.target.closest(".glass, .project, .bag");
+  const panel = e.target.closest && e.target.closest(".bag");
   if (!panel) return;
   const r = panel.getBoundingClientRect();
   panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -1613,7 +1640,7 @@ document.addEventListener("pointermove", e => {
 (function setupPassTilt() {
   const pass = $("pass");
   if (!pass || !matchMedia("(hover: hover)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const MAX_X = 5, MAX_Y = 7;   // degrees
+  const MAX_X = 2.5, MAX_Y = 3.5;   // degrees
   pass.addEventListener("pointermove", e => {
     const r = pass.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
