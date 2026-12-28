@@ -1025,6 +1025,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSbiaZaS4
 
 // Used until the sheet loads (the sheet's "Email" setting replaces it).
 let EMAIL = "laura.thansky@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/laurathansky";
 
 // The buttons visitors pick from. Each opens an email with this subject and start.
 // note (optional) is shown in the email popup under the subject.
@@ -1579,7 +1580,7 @@ function renderProjectList() {
 route();
 renderBoard();
 renderCV();
-renderEmailOptions();
+renderContact({ LinkedIn: LINKEDIN });   // show my contact details right away, before the sheet has loaded
 renderDocs();
 setupMailPopup();
 
