@@ -386,50 +386,56 @@
             mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   .baggage-window::-webkit-scrollbar { display: none; }
-  .carousel { display: flex; align-items: flex-end; width: max-content; min-height: 342px; margin: 0; padding: 0 3vw; }   /* bags of different heights stand on the belt */
+  .carousel { display: flex; align-items: flex-end; width: max-content; min-height: 393px; margin: 0; padding: 0 3vw; }   /* bags of different heights stand on the belt */
 
-  /* one suitcase = a soft, matte hard shell standing upright:
-       shell    rounded, light from above, with a moulded edge (.bag, ::before)
-       trolley  the pull-up handle: grip on two metal poles (.bag-trolley)
+  /* one suitcase = a tall, soft, matte hard shell standing upright:
+       shell    tall, with big round shoulders and light from above (.bag); ::before = the rim along the edge
+       corners  the darker recesses the wheels sit in (.bag::after)
+       trolley  the pull-up handle: chunky grip on two metal poles (.bag-trolley)
        grip     the low carry handle on top of the shell (.bag-grip)
-       wheels   two spinner wheels (.bag-wheels)
+       wheels   a double wheel in each corner (.bag-wheels)
        tag      luggage tag on a cord from the carry handle, swings on hover (dt.bag-tag)
        text     the fact, centred on the shell (dd.bag-text)
      Change the sizes here; which bag gets which size is set in BAGGAGE ([JS-01]). */
-  .bag-lg { --w: 256px; --h: 258px; }
-  .bag-md { --w: 236px; --h: 238px; }
-  .bag-sm { --w: 212px; --h: 220px; }
+  .bag-lg { --w: 232px; --h: 306px; }
+  .bag-md { --w: 218px; --h: 286px; }
+  .bag-sm { --w: 204px; --h: 266px; }
   .bag {
-    --trolley: 56px;                       /* how far the pull-up handle sticks out */
-    --wheel: 26px;                         /* wheel size */
-    position: relative; isolation: isolate; flex: none; width: var(--w, 236px); min-height: var(--h, 250px);
-    margin: var(--trolley) 30px 28px 0; padding: 72px 20px 30px;
-    border-radius: 40px 40px 34px 34px; color: var(--ink); text-align: center;
+    --trolley: 62px;                       /* how far the pull-up handle sticks out */
+    --round: 27% 27% 19% 19% / 19% 19% 12% 12%;   /* corners: wide, soft shoulders and a firmer base */
+    position: relative; isolation: isolate; flex: none; width: var(--w, 218px); min-height: var(--h, 286px);
+    margin: var(--trolley) 34px 25px 0; padding: 70px 11px 46px;
+    border-radius: var(--round); color: var(--ink); text-align: center;
     display: flex; flex-direction: column; justify-content: center;
-    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 34%, rgba(0,0,0,0) 60%, rgba(0,0,0,.09)), var(--shell);
-    box-shadow: inset 10px 0 18px -12px rgba(255,255,255,.4), inset -12px 0 20px -12px color-mix(in srgb, var(--hardware) 55%, transparent);
+    background: radial-gradient(90% 60% at 34% 16%, rgba(255,255,255,.2), transparent 70%),
+                linear-gradient(180deg, transparent 58%, rgba(0,0,0,.09)), var(--shell);
+    box-shadow: inset 14px 0 22px -14px rgba(255,255,255,.42), inset -16px 0 24px -14px color-mix(in srgb, var(--hardware) 60%, transparent);
     transition: transform 260ms cubic-bezier(.2,.8,.2,1);
   }
   .bag.active { transform: translateY(-6px); }   /* the bag nearest the mouse lifts a little */
-  .bag::before {                           /* the moulded edge, just inside the shell */
-    content: ""; position: absolute; inset: 9px; z-index: -1; border-radius: 32px 32px 26px 26px; pointer-events: none;
-    border: 1.5px solid color-mix(in srgb, var(--hardware) 38%, transparent);
+  .bag::before, .bag::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: var(--round); }
+  .bag::before { inset: 3px; border: 1.5px solid color-mix(in srgb, var(--hardware) 34%, transparent); }
+  .bag::after {
+    inset: 0; --recess: color-mix(in srgb, var(--hardware) 62%, var(--shell));
+    background: radial-gradient(ellipse 50px 27px at 24px 100%, var(--recess) 97%, transparent),
+                radial-gradient(ellipse 50px 27px at calc(100% - 24px) 100%, var(--recess) 97%, transparent);
   }
   .bag-trolley {                           /* two metal poles, with the grip on top (::before) */
-    position: absolute; z-index: -2; left: 50%; top: calc(var(--trolley) * -1); width: 38%; height: var(--trolley); transform: translateX(-50%);
-    background: linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) left 5px top / 6px 100% no-repeat,
-                linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) right 5px top / 6px 100% no-repeat;
+    position: absolute; z-index: -2; left: 50%; top: calc(var(--trolley) * -1); width: 40%; height: calc(var(--trolley) + 1px); transform: translateX(-50%);
+    background: linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) left 2px top 9px / 7px 100% no-repeat,
+                linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) right 2px top 9px / 7px 100% no-repeat;
   }
-  .bag-trolley::before { content: ""; position: absolute; inset: 0 0 auto; height: 13px; border-radius: 6px 6px 4px 4px; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent), var(--trim); }
-  .bag-grip { position: absolute; z-index: -2; left: 50%; top: -8px; width: 52%; height: 9px; transform: translateX(-50%); border: 4px solid var(--hardware); border-bottom: 0; border-radius: 10px 10px 0 0; }
-  .bag-wheels { position: absolute; z-index: -2; left: 24px; right: 24px; bottom: -28px; height: 29px; }
-  .bag-wheels::before, .bag-wheels::after {   /* fork above, dark tyre with a coloured hub below */
-    content: ""; position: absolute; bottom: 0; width: var(--wheel); height: 100%;
-    background: radial-gradient(circle at 50% calc(100% - var(--wheel) / 2), var(--trim) 0 7.5px, var(--tyre) 8.5px 12.4px, transparent 13px),
-                linear-gradient(var(--hardware), var(--hardware)) center top / 12px 18px no-repeat;
+  .bag-trolley::before { content: ""; position: absolute; inset: 0 0 auto; height: 18px; border: solid var(--trim); border-width: 10px 11px 0; border-radius: 8px 8px 3px 3px; }
+  .bag-grip { position: absolute; z-index: -2; left: 50%; top: -6px; width: 50%; height: 8px; transform: translateX(-50%); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--trim); }
+  .bag-wheels { position: absolute; z-index: 0; left: 8px; right: 8px; bottom: -25px; height: 47px; }
+  .bag-wheels::before, .bag-wheels::after {   /* front wheel, its mount, and the back wheel behind it */
+    content: ""; position: absolute; bottom: 0; width: 42px; height: 100%;
+    background: radial-gradient(circle at 15px calc(100% - 15px), var(--trim) 0 9.5px, var(--tyre) 10.2px 10.9px, var(--trim) 11.5px 12px, var(--tyre) 12.6px 14.5px, transparent 15px),
+                linear-gradient(90deg, var(--trim), var(--hardware)) 9px 8px / 12px 20px no-repeat,
+                radial-gradient(circle at 29px calc(100% - 17px), var(--hardware) 0 7.5px, var(--tyre) 8.2px 11.5px, transparent 12px);
   }
   .bag-wheels::before { left: 0; }
-  .bag-wheels::after { right: 0; }
+  .bag-wheels::after { right: 0; transform: scaleX(-1); }
 
   /* the luggage tag: hangs from the carry handle on a cord */
   .bag-tag {
@@ -451,7 +457,7 @@
   .bag-text small { display: block; margin-top: 5px; font-size: 0.86rem; font-weight: 600; letter-spacing: 0; }   /* second line */
 
   /* three colours in a fixed order: plum, dusty rose, light rose (values in [CSS-01], themes in [CSS-16]).
-     --trim = trolley grip and wheel hubs, --hardware = carry handle and wheel mounts, --leather = the tag */
+     --trim = handles and wheel hubs, --hardware = the darker parts, --leather = the tag */
   .bag:nth-child(3n+1) { --shell: var(--bag-1); --hardware: var(--bag-1-hw); --ink: var(--bag-ink-light); --leather: var(--rose); --leather-ink: var(--plum); }
   .bag:nth-child(3n+2) { --shell: var(--bag-2); --hardware: var(--bag-2-hw); --ink: var(--bag-2-ink); --leather: var(--bag-1); --leather-ink: var(--bag-ink-light); }
   .bag:nth-child(3n)   { --shell: var(--bag-3); --hardware: var(--bag-3-hw); --ink: var(--plum); --leather: var(--berry); --leather-ink: #fff; }
