@@ -587,7 +587,11 @@
   .intern-card li { margin: 0 0 10px; padding-left: 4px; }
   .intern-card li::marker { color: var(--berry); font-weight: 800; }
   .intern-card .text-link { display: inline-block; margin-top: 6px; }
-  .intern-docs { margin: 0 0 20px; }
+  .intern-docs, .intern-costs { margin: 0 0 20px; }
+  .costs { margin: 0; display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 20px 40px; }   /* [HTML-04d COSTS] */
+  .costs dt { font-weight: 800; }
+  .costs dd { margin: 4px 0 0; }
+  .costs a { font-weight: 700; color: var(--berry); }
   .intern-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 12px 0 72px; }
   .intern-end p { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.02em; }
 
@@ -628,7 +632,7 @@
     .tabs .narrow { display: inline; }
   }
   @media (max-width: 800px) {
-    .contact-grid, .cards, .intern-grid { grid-template-columns: minmax(0, 1fr); }
+    .contact-grid, .cards, .intern-grid, .costs { grid-template-columns: minmax(0, 1fr); }
     .cv-section { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
   }
   @media (max-width: 740px) {
@@ -1063,7 +1067,7 @@
         <div><dt>Start</dt><dd>August 2027</dd></div>
         <div><dt>Length</dt><dd>12 weeks<small>Usually August to October</small></dd></div>
         <div><dt>Field</dt><dd>Marketing, PR and communications<small>Eager to learn as many aspects of modern marketing as possible</small></dd></div>
-        <div><dt>Where</dt><dd>Ideally abroad</dd></div>
+        <div><dt>Where</dt><dd>Ideally abroad<small>I pay for my own flights and housing</small></dd></div>
         <div><dt>Pay</dt><dd>Unpaid<small>It's part of my degree</small></dd></div>
       </dl>
 
@@ -1099,6 +1103,17 @@
           </ol>
         </section>
       </div>
+
+      <!-- [HTML-04d COSTS]  who pays for what. The monthly limit changes every January:
+           check su.dk (link below) and update the amount and year here. -->
+      <section class="intern-card intern-costs glass" aria-labelledby="costs-title">
+        <h2 class="section-title" id="costs-title">What it costs your company</h2>
+        <dl class="costs">
+          <div><dt>Salary</dt><dd>None. The internship is unpaid because it's part of my degree.</dd></div>
+          <div><dt>Flights and housing</dt><dd>I arrange and pay for these myself.</dd></div>
+          <div><dt>Support, if you want to</dt><dd>Never expected. Danish rules let companies cover documented costs, such as flights or rent, or give a voluntary thank-you of up to DKK&nbsp;3,868 a month in 2027. <a href="https://www.su.dk/su/om-su-til-videregaaende-uddannelser/praktikophold-og-su" target="_blank" rel="noopener">See the rules (in Danish)</a></dd></div>
+        </dl>
+      </section>
 
       <section class="intern-card intern-docs glass" aria-labelledby="docs-title">
         <h2 class="section-title" id="docs-title">Documents from my school</h2>
