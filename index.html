@@ -39,6 +39,7 @@
   [CSS-13 MOTION]        animations (switched off for reduced motion)
   [CSS-14 PANELS]        white panels and the soft background colours
   [CSS-15 EMAIL POPUP]   the email popup with copy, Gmail, Outlook
+  [CSS-17 EXTRAS]        page fade, end of page, skip link, printing the CV
   [CSS-16 THEMES]        other colour palettes to preview with ?theme=
 
   [HTML-00 BACKGROUND]   the soft colours behind the page
@@ -63,6 +64,7 @@
   [JS-15 PASS TILT]      the boarding pass tilts toward the cursor on hover
   [JS-16 TEAR-OFF STUB]  pull (or click) the stub off the pass to open the email popup
   [JS-17 CARD HINTS]     hovering a card on Home lights up its tab in the nav bar
+  [JS-19 PRINT CV]       the "Print or save as PDF" button on the CV tab
   [JS-18 THEMES]         ?theme=bordeaux / champagne / ink previews another palette
   =====================================================================
 -->
@@ -472,7 +474,7 @@
   .card-text { display: grid; gap: 14px; margin: 0 0 18px; flex: 1; align-content: start; }
   .card-text p { margin: 0; }
   .top-skills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }   /* my most used skills, from the sheet */
-  .top-skills li { padding: 6px 12px; border-radius: 8px; background: var(--blush); color: var(--berry-3); font-size: 0.9rem; font-weight: 700; }
+  .top-skills li { font-size: 0.9rem; font-weight: 700; }   /* the buttons inside are styled in [CSS-17] */
   .card-link { align-self: flex-start; }
   .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card is clickable */
   .card:hover, .card:focus-within { border-color: var(--berry); }
@@ -767,6 +769,51 @@
 
 
   /* =====================================================================
+     [CSS-17 EXTRAS]  page fade, end of page, skip link, printing the CV
+     ===================================================================== */
+  @media (prefers-reduced-motion: no-preference) {
+    .panel.fade { animation: page-fade 260ms ease-out; }        /* when you switch tabs ([JS-05]) */
+    @keyframes page-fade { from { opacity: 0; } }
+  }
+
+  /* the question and buttons that end the CV and Skill tracker tabs */
+  .page-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin: 36px 0 72px; }
+  .page-end > p { font-size: 1.4rem; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+  .page-end-links, .cv-pdf { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cv { margin-bottom: 0; }
+  .tracker-layout { padding-bottom: 0; }
+
+  /* the skills on the Home card open the Skill tracker with that skill picked ([JS-11]) */
+  .top-skills button { position: relative; z-index: 2; font: inherit; cursor: pointer; border: 0; padding: 6px 12px; border-radius: 8px; background: var(--blush); color: var(--berry-3); transition: background-color 160ms ease, color 160ms ease; }
+  .top-skills button:hover { background: var(--berry); color: #fff; }
+
+  @media (pointer: coarse) { .tag, .top-skills button { min-height: 38px; } }   /* easier to tap */
+
+  .skip-link { position: fixed; z-index: 100; left: 16px; top: -80px; padding: 12px 18px; border-radius: var(--radius-s); background: var(--plum); color: #fff; font-weight: 700; }
+  .skip-link:focus { top: 16px; }
+
+  /* printing (or "save as PDF") the CV: plain white, no menu or buttons */
+  .print-head { display: none; }
+  @media print {
+    @page { margin: 12mm 14mm; }
+    :root { --bg: #fff; --glass-shadow: none; }
+    body { font-size: 9.5pt; line-height: 1.32; }
+    .bar, .backdrop, footer, .skip-link, .cv-pdf, .page-end, #cv-title, .theme-picker { display: none !important; }
+    .wrap { padding: 0; }
+    .print-head { display: block; margin: 0 0 10px; }
+    .print-head strong { display: block; font-size: 24pt; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+    .page-head { padding: 0 !important; margin: 0 0 8px !important; }
+    .page-head .lede { max-width: none; font-size: inherit; }
+    .cv { padding: 0 !important; border: 0; background: none; box-shadow: none; }
+    .cv-section { grid-template-columns: 34mm minmax(0, 1fr) !important; padding: 7px 0 !important; }
+    .cv-entry { margin: 0 0 7px !important; }
+    .cv-rows { gap: 5px !important; } .cv-rows p { margin: 0 !important; }
+    .cv-entry li, .cv-entry ul { margin-top: 1px !important; margin-bottom: 1px !important; }
+    .cv-entry, .cv-rows p { break-inside: avoid; }
+    .cv-heading { break-after: avoid; }
+  }
+
+  /* =====================================================================
      [CSS-16 THEMES]  other colour palettes to try. Open the site with
      ?theme=bordeaux, ?theme=champagne or ?theme=ink to preview one ([JS-18]).
      The default (no theme) is the pink above. To make one the default,
@@ -800,6 +847,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 
 <!-- =====================================================================
      [HTML-00 BACKGROUND]  soft colours behind the page ([CSS-14 PANELS])
@@ -827,7 +875,7 @@
   </div></div>
 </header>
 
-<main>
+<main id="main">
   <!-- ===================================================================
        [HTML-02 HOME]  the landing page: hero, baggage claim, About me + Skill tracker cards
        =================================================================== -->
@@ -874,7 +922,7 @@
           <div class="email-cta">
             <p class="email-title">Pick a reason and email me</p>
             <div class="options options-row" id="email-options"></div>
-            <p class="email-note">I need everything set before May 2027. <a href="#internship">See the internship details</a></p>
+            <p class="email-note">Everything needs to be agreed before May 2027. <a href="#internship">See the internship details</a></p>
           </div>
         </div>
 
@@ -960,6 +1008,14 @@
           <p class="empty" id="tracker-empty">Loading projects from my tracker…</p>
         </div>
       </div>
+      <!-- [HTML-03a TRACKER END]  where to go after the projects -->
+      <div class="page-end">
+        <p>Could you use these skills on your team?</p>
+        <div class="page-end-links">
+          <button class="btn btn-main" id="tracker-mail" type="button">Email me about an internship</button>
+          <a class="btn" href="#internship">Internship details</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -971,11 +1027,23 @@
       <div class="page-head">
         <div>
           <h1 class="page-title" id="cv-title">CV</h1>
+          <p class="print-head"><strong>Laura Thansky</strong>laura.thansky@gmail.com, linkedin.com/in/laurathansky, laurathansky.github.io</p>
           <p class="lede" id="cv-summary"></p>
-          <p class="cv-pdf"><a class="btn btn-main" id="cv-pdf-link" href="#contact">Email me for my CV as a PDF</a></p>
+          <p class="cv-pdf">
+            <a class="btn btn-main" id="cv-pdf-link" href="#contact">Email me for my CV as a PDF</a>
+            <button class="btn" id="cv-print" type="button">Print or save this page</button>
+          </p>
         </div>
       </div>
       <div class="cv glass" id="cv-list"></div>
+      <!-- [HTML-04a CV END]  where to go after reading the CV -->
+      <div class="page-end">
+        <p>Want to see the work behind it?</p>
+        <div class="page-end-links">
+          <a class="btn btn-main" href="#tracker">See my projects</a>
+          <a class="btn" href="#internship">Internship details</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1010,7 +1078,7 @@
       <div class="intern-grid">
         <section class="intern-card glass">
           <h2 class="section-title">What I can help with</h2>
-          <p class="intern-intro">Marketing is broad, and I want to learn as much of it as possible. This is what I can already do:</p>
+          <p class="intern-intro">This is what I can already do:</p>
           <ul>
             <li>Following press coverage and keeping it organised</li>
             <li>Research on markets, competitors and trends</li>
@@ -1205,8 +1273,8 @@ const CV = [
       "Building the brand's press office from scratch, monitoring ECCO's earned media across 9 global markets",
       "Supporting the PR & Communications team and the Event & Campaign Lead with research and decks, from campaign overviews for agencies to competitor benchmarking",
       "Helped prepare and host ECCO's Copenhagen Fashion Week pop-up event and an artist-collaboration runway show",
-      "Mapped competitor cause marketing and recommended a dedicated landing page for ECCO's charity work",
-      "Researched trends in formal footwear as input for product and content strategy",
+      "Mapped how brands work with causes and charity events, and presented my findings",
+      "Researched footwear trends and turned them into clear graphics for the team",
       "Supported the Influencer & Talent lead with organic content monitoring and talent gifting"
     ] },
     { title: "Store Assistant", where: "ECCO Shoes A/S, Flagship Store", when: "May – Aug 2026", points: [
@@ -1223,14 +1291,14 @@ const CV = [
     ] }
   ] },
   { title: "Education", entries: [
-    { title: "Markedsføringsøkonom (AP Degree)", where: "Erhvervsakademi København", when: "2026 – 2028",
+    { title: "AP Degree in Marketing Management (markedsføringsøkonom)", where: "Business Academy Copenhagen (EK)", when: "2026 – 2028",
       detail: "Marketing and communication, market analysis, business models, economics, business law, statistics" },
     { title: "Exchange semester", where: "Hawaii Pacific University, Honolulu", when: "Jan – May 2027" },
     { title: "Medialogy, BSc (2 semesters)", where: "Aalborg University CPH", when: "2024 – 2025",
       detail: "Data handling in Python and C#, UI design in Figma, A/B testing" },
     { title: "Folk High School", where: "Roskilde Festival Højskole", when: "2021", detail: "Leadership, events, ceramics, art" },
     { title: "International Baccalaureate, 40 points", where: "Nord Anglia International School, Shanghai", when: "2018 – 2020" },
-    { title: "Sports Boarding School, elite soccer", where: "Vejle Idrætsefterskole", when: "2017 – 2018" },
+    { title: "Sports Boarding School, elite football", where: "Vejle Idrætsefterskole", when: "2017 – 2018" },
     { title: "International Preschool", where: "Uruguay American International School, Montevideo" }
   ] },
   { title: "Courses", rows: [
@@ -1238,15 +1306,15 @@ const CV = [
     { label: "Mandarin", text: "Studieskolen Copenhagen and Hello Mandarin online course" }
   ] },
   { title: "Personal projects", rows: [
-    { label: "GitHub", text: "github.com/laurathansky, where I publish my (vibe)coding projects, including my CV website with a skill tracker where I log my work as I go: laurathansky.github.io/#tracker" },
-    { label: "Modelling", text: "modelling work with CEA Capsule" }
+    { label: "GitHub", text: "github.com/laurathansky, where I publish my vibe coding projects, including my CV website with a skill tracker where I log my work as I go: laurathansky.github.io/#tracker" },
+    { label: "Modelling", text: "Modelling work with CEA Capsule" }
   ] },
   { title: "Volunteering & travel", rows: [
-    { label: "Volunteer Educator, IMCC Sexekspressen", text: "sex and health education for 8th graders" },
-    { label: "Festival Volunteer, Roskilde Festival & Musik i Lejet", text: "guest check-in, accreditation and service" },
-    { label: "Founder, Art Therapy Program", text: "weekly creative sessions for children during recess" },
-    { label: "U12 Girls' Football Coach", text: "led team training sessions" },
-    { label: "English Tutor", text: "for local Chinese school students" },
+    { label: "Volunteer Educator, IMCC Sexekspressen", text: "Sex and health education for 8th graders" },
+    { label: "Festival Volunteer, Roskilde Festival & Musik i Lejet", text: "Guest check-in, accreditation and service" },
+    { label: "Founder, Art Therapy Program", text: "Weekly creative sessions for children during recess" },
+    { label: "U12 Girls' Football Coach", text: "Led team training sessions" },
+    { label: "English Tutor", text: "For local Chinese school students" },
     { label: "Backpacking, Southeast Asia", text: "6 months, incl. volunteering through Workaway" }
   ] },
   { title: "Interests", text: "Building with AI and vibe coding (this website is one of my projects), branding and marketing trends, Chinese language and culture, feminist history, reading, documentaries, cinema, travel, Pilates, yoga, dance, bass" },
@@ -1271,17 +1339,31 @@ const mailto = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(
    ======================================================================= */
 const TABS = ["about", "tracker", "cv", "internship", "contact"];
 const TAB_TITLES = { tracker: "Skill tracker", cv: "CV", internship: "Internship", contact: "Contact" };   // shown in the browser tab
+const scrollSpots = {};      // how far down each tab was, so the Back button returns you there
+let currentTab = null, clickedLink = false;
 function route() {
   let tab = location.hash.slice(1);
   if (!TABS.includes(tab)) tab = "about";
   document.title = (TAB_TITLES[tab] ? TAB_TITLES[tab] + ", " : "") + "Laura Thansky";
   TABS.forEach(t => {
     $(t).hidden = t !== tab;
+    $(t).classList.toggle("fade", t === tab && currentTab !== null);   // a soft fade, not on the first load
     const link = document.querySelector(`[data-tab="${t}"]`);
     if (t === tab) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
   });
+  currentTab = tab;
 }
-window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+// Clicking a link starts at the top of the new tab. Back and Forward return to where you were.
+history.scrollRestoration = "manual";
+window.addEventListener("scroll", () => { if (currentTab) scrollSpots[currentTab] = window.scrollY; }, { passive: true });
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash !== location.hash && TABS.includes(a.hash.slice(1))) clickedLink = true; }, true);
+window.addEventListener("hashchange", () => {
+  const spots = { ...scrollSpots };
+  route();
+  window.scrollTo(0, clickedLink ? 0 : spots[currentTab] || 0);
+  clickedLink = false;
+});
+$("skip-link").addEventListener("click", e => { e.preventDefault(); const h = document.querySelector(".panel:not([hidden]) h1"); h.tabIndex = -1; h.focus(); });
 
 /* =======================================================================
    [JS-06 EMAIL]  every email button opens the popup ([HTML-07]) instead of
@@ -1351,6 +1433,7 @@ function setupMailPopup() {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });   // click outside the card
   // these buttons open the popup too: CV as PDF, and the button on the Internship tab
   $("internship-mail").addEventListener("click", () => openMail(EMAIL_OPTIONS[0]));
+  $("tracker-mail").addEventListener("click", () => openMail(EMAIL_OPTIONS[0]));
   $("cv-pdf-link").addEventListener("click", e => { e.preventDefault(); openMail(CV_REQUEST); });
 }
 
@@ -1572,7 +1655,11 @@ function renderSkills(skills, projects) {
     skill, uses: projects.filter(p => p.skills.some(s => s.toLowerCase() === skill.toLowerCase()))
   })).filter(r => r.uses.length).sort((a, b) => b.uses.length - a.uses.length);
 
-  $("top-skills").replaceChildren(...state.skillRows.slice(0, 6).map(r => el("li", {}, r.skill)));   // on the Home card
+  $("top-skills").replaceChildren(...state.skillRows.slice(0, 6).map(r => {   // on the Home card
+    const b = el("button", { type: "button", "aria-label": `${r.skill}: see the projects` }, r.skill);
+    b.addEventListener("click", () => { pickSkill(r.skill); clickedLink = true; location.hash = "tracker"; showPickedSkill(); });
+    const li = el("li"); li.append(b); return li;
+  }));
 
   const list = $("skills");
   list.replaceChildren();
@@ -1583,6 +1670,14 @@ function renderSkills(skills, projects) {
     btn.addEventListener("click", () => pickSkill(state.skill === skill ? null : skill));
     const li = el("li"); li.append(btn); list.append(li);
   });
+}
+
+// phones: slide the row of skills so the picked one is in view
+function showPickedSkill() {
+  setTimeout(() => {
+    const b = document.querySelector('.skill-btn[aria-pressed="true"]'), row = $("skills");
+    if (b && row.scrollWidth > row.clientWidth) row.scrollLeft += b.getBoundingClientRect().left - row.getBoundingClientRect().left - 20;
+  }, 50);
 }
 
 function pickSkill(skill) {
@@ -1623,7 +1718,7 @@ function projectCard(p) {
     p.skills.forEach(sk => {
       const on = !!state.skill && sk.toLowerCase() === state.skill.toLowerCase();
       const t = el("button", { class: "tag" + (on ? " on" : ""), type: "button" }, sk);
-      t.addEventListener("click", () => { pickSkill(on ? null : sk); $("tracker-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
+      t.addEventListener("click", () => { pickSkill(on ? null : sk); showPickedSkill(); $("tracker-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
       const item = el("li"); item.append(t); tags.append(item);
     });
     li.append(tags);
@@ -1878,6 +1973,12 @@ document.querySelectorAll(".card[data-nav]").forEach(card => {
   card.addEventListener("focusin", on);
   card.addEventListener("focusout", off);
 });
+
+/* =======================================================================
+   [JS-19 PRINT CV]  opens the print window, where you can also save a PDF.
+   The print look is in [CSS-17 EXTRAS].
+   ======================================================================= */
+$("cv-print").addEventListener("click", () => window.print());
 
 /* =======================================================================
    [JS-18 THEMES]  preview another colour palette without changing the live
