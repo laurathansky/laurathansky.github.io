@@ -29,7 +29,7 @@
   [CSS-04 HERO]          landing page: name, internship ask
   [CSS-05 PASS]          boarding pass with the email options
   [CSS-06 BOARD]         the airport departure board (split-flap tiles)
-  [CSS-07 LANDING MORE]  "Baggage claim": my facts as suitcases (three widths) you browse with the mouse, about
+  [CSS-07 LANDING MORE]  "Baggage claim": my facts as cabin suitcases with luggage tags (three sizes) you browse with the mouse, about
   [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
@@ -381,53 +381,81 @@
   .bag-nav button:disabled { opacity: .35; cursor: default; border-color: color-mix(in srgb, var(--plum) 18%, transparent); color: var(--plum); }
 
   .baggage-window {
-    overflow-x: auto; scrollbar-width: none; padding: 26px 0 0; outline-offset: 6px; border-radius: 12px;
+    overflow-x: auto; scrollbar-width: none; padding: 12px 0 0; outline-offset: 6px; border-radius: 12px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   .baggage-window::-webkit-scrollbar { display: none; }
-  .carousel { display: flex; align-items: stretch; width: max-content; min-height: 155px; margin: 0; padding: 0 3vw 5px; }   /* room for the feet */   /* every bag gets the same height */
+  .carousel { display: flex; align-items: flex-end; width: max-content; min-height: 342px; margin: 0; padding: 0 3vw; }   /* bags of different heights stand on the belt */
 
-  /* one suitcase = one solid colour, no texture:
-       shell   flat colour, rounded corners (.bag)
-       handle  a slim bar on top (.bag-handle)
-       feet    two small nubs (.bag-feet)
-       label   what the fact is about, on the lid (dt.bag-label)
-       seam    the line where the lid closes, between label and text (border on .bag-label)
-       text    the fact itself (dd.bag-text)
-     Change the widths here; which bag gets which width is set in BAGGAGE ([JS-01]). */
-  .bag-lg { --w: 340px; }
-  .bag-md { --w: 290px; }
-  .bag-sm { --w: 240px; }
+  /* one suitcase = a soft, matte hard shell standing upright:
+       shell    rounded, light from above, with a moulded edge (.bag, ::before)
+       trolley  the pull-up handle: grip on two metal poles (.bag-trolley)
+       grip     the low carry handle on top of the shell (.bag-grip)
+       wheels   two spinner wheels (.bag-wheels)
+       tag      luggage tag on a cord from the carry handle, swings on hover (dt.bag-tag)
+       text     the fact, centred on the shell (dd.bag-text)
+     Change the sizes here; which bag gets which size is set in BAGGAGE ([JS-01]). */
+  .bag-lg { --w: 256px; --h: 258px; }
+  .bag-md { --w: 236px; --h: 238px; }
+  .bag-sm { --w: 212px; --h: 220px; }
   .bag {
-    --pad: 22px;                           /* space inside the shell, left and right */
-    position: relative; flex: none; width: var(--w, 290px); min-height: 150px; margin: 0 24px 0 0;
-    border-radius: 18px; background: var(--shell); color: var(--ink);
-    display: flex; flex-direction: column;
+    --trolley: 56px;                       /* how far the pull-up handle sticks out */
+    --wheel: 26px;                         /* wheel size */
+    position: relative; isolation: isolate; flex: none; width: var(--w, 236px); min-height: var(--h, 250px);
+    margin: var(--trolley) 30px 28px 0; padding: 72px 20px 30px;
+    border-radius: 40px 40px 34px 34px; color: var(--ink); text-align: center;
+    display: flex; flex-direction: column; justify-content: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 34%, rgba(0,0,0,0) 60%, rgba(0,0,0,.09)), var(--shell);
+    box-shadow: inset 10px 0 18px -12px rgba(255,255,255,.4), inset -12px 0 20px -12px color-mix(in srgb, var(--hardware) 55%, transparent);
     transition: transform 260ms cubic-bezier(.2,.8,.2,1);
   }
   .bag.active { transform: translateY(-6px); }   /* the bag nearest the mouse lifts a little */
-  .bag-handle {
-    position: absolute; left: 50%; top: -11px; width: 72px; height: 11px; transform: translateX(-50%);
-    border: 4px solid var(--hardware); border-bottom: 0; border-radius: 9px 9px 0 0;
+  .bag::before {                           /* the moulded edge, just inside the shell */
+    content: ""; position: absolute; inset: 9px; z-index: -1; border-radius: 32px 32px 26px 26px; pointer-events: none;
+    border: 1.5px solid color-mix(in srgb, var(--hardware) 38%, transparent);
   }
-  .bag-feet {
-    position: absolute; left: 32px; right: 32px; bottom: -5px; height: 5px;
-    background: linear-gradient(var(--hardware), var(--hardware)) left / 20px 100% no-repeat,
-                linear-gradient(var(--hardware), var(--hardware)) right / 20px 100% no-repeat;
+  .bag-trolley {                           /* two metal poles, with the grip on top (::before) */
+    position: absolute; z-index: -2; left: 50%; top: calc(var(--trolley) * -1); width: 38%; height: var(--trolley); transform: translateX(-50%);
+    background: linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) left 5px top / 6px 100% no-repeat,
+                linear-gradient(90deg, #b9a9b1, #f4edf0 45%, #a8979f) right 5px top / 6px 100% no-repeat;
   }
-  .bag-label {
-    padding: 13px var(--pad) 10px; border-bottom: 2px solid var(--seam);
-    font-size: 0.88rem; font-weight: 600; line-height: 1.3;
+  .bag-trolley::before { content: ""; position: absolute; inset: 0 0 auto; height: 13px; border-radius: 6px 6px 4px 4px; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent), var(--trim); }
+  .bag-grip { position: absolute; z-index: -2; left: 50%; top: -8px; width: 52%; height: 9px; transform: translateX(-50%); border: 4px solid var(--hardware); border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .bag-wheels { position: absolute; z-index: -2; left: 24px; right: 24px; bottom: -28px; height: 29px; }
+  .bag-wheels::before, .bag-wheels::after {   /* fork above, dark tyre with a coloured hub below */
+    content: ""; position: absolute; bottom: 0; width: var(--wheel); height: 100%;
+    background: radial-gradient(circle at 50% calc(100% - var(--wheel) / 2), var(--trim) 0 7.5px, var(--tyre) 8.5px 12.4px, transparent 13px),
+                linear-gradient(var(--hardware), var(--hardware)) center top / 12px 18px no-repeat;
   }
-  .bag-text { margin: 0; padding: 15px var(--pad) 20px; font-size: 1.06rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.005em; text-wrap: wrap; }
-  .bag-text small { display: block; margin-top: 4px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0; }   /* second line */
+  .bag-wheels::before { left: 0; }
+  .bag-wheels::after { right: 0; }
 
-  /* three colours in a fixed order: plum, dusty rose, light rose (values in [CSS-01], themes in [CSS-16]) */
-  .bag:nth-child(3n+1) { --shell: var(--bag-1); --hardware: var(--bag-1-hw); --ink: var(--bag-ink-light); }
-  .bag:nth-child(3n+2) { --shell: var(--bag-2); --hardware: var(--bag-2-hw); --ink: var(--bag-2-ink); }
-  .bag:nth-child(3n)   { --shell: var(--bag-3); --hardware: var(--bag-3-hw); --ink: var(--plum); }
-  .bag { --seam: color-mix(in srgb, var(--ink) 20%, transparent); }
+  /* the luggage tag: hangs from the carry handle on a cord */
+  .bag-tag {
+    position: absolute; z-index: 1; left: 50%; top: 20px; translate: -50% 0; rotate: -3deg; transform-origin: 50% -24px;
+    padding: 15px 13px 7px; border-radius: 9px 9px 6px 6px; background: var(--leather); color: var(--leather-ink);
+    font-size: 0.82rem; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    box-shadow: 0 4px 7px -3px color-mix(in srgb, var(--plum) 45%, transparent);
+  }
+  .bag:nth-child(even) .bag-tag { rotate: 2.5deg; }
+  .bag-tag::before {                       /* the eyelet */
+    content: ""; position: absolute; left: 50%; top: 5px; width: 6px; height: 6px; transform: translateX(-50%);
+    border-radius: 50%; background: var(--shell); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--leather-ink) 45%, transparent);
+  }
+  .bag-tag::after {                        /* the cord, up to the carry handle */
+    content: ""; position: absolute; left: 50%; top: -25px; width: 2px; height: 33px; margin-left: -1px; border-radius: 1px; background: var(--leather);
+  }
+
+  .bag-text { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.005em; text-wrap: balance; }
+  .bag-text small { display: block; margin-top: 5px; font-size: 0.86rem; font-weight: 600; letter-spacing: 0; }   /* second line */
+
+  /* three colours in a fixed order: plum, dusty rose, light rose (values in [CSS-01], themes in [CSS-16]).
+     --trim = trolley grip and wheel hubs, --hardware = carry handle and wheel mounts, --leather = the tag */
+  .bag:nth-child(3n+1) { --shell: var(--bag-1); --hardware: var(--bag-1-hw); --ink: var(--bag-ink-light); --leather: var(--rose); --leather-ink: var(--plum); }
+  .bag:nth-child(3n+2) { --shell: var(--bag-2); --hardware: var(--bag-2-hw); --ink: var(--bag-2-ink); --leather: var(--bag-1); --leather-ink: var(--bag-ink-light); }
+  .bag:nth-child(3n)   { --shell: var(--bag-3); --hardware: var(--bag-3-hw); --ink: var(--plum); --leather: var(--berry); --leather-ink: #fff; }
+  .bag { --trim: color-mix(in srgb, var(--shell) 72%, var(--hardware)); --tyre: var(--plum); }
 
   .belt { height: 10px; border-radius: 5px; background: var(--plum); }
 
@@ -633,9 +661,9 @@
     /* phones: swipe through the bags */
     .claim-icon { display: none; }
     .baggage-window { scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; margin: 0 calc(var(--gutter) * -1); border-radius: 0; }
-    .bag { width: calc(var(--w, 290px) * .85); margin-right: 18px; scroll-snap-align: start; }
+    .bag { margin-right: 20px; scroll-snap-align: start; }
     .baggage-window { scroll-padding-left: var(--gutter); }
-    .carousel { padding: 0 var(--gutter) 5px; }
+    .carousel { padding: 0 var(--gutter); }
     .card { padding: 24px 22px; }
     .project { padding: 20px; }
     .projects { columns: 1; }
@@ -674,6 +702,9 @@
     .reveal.in .claim-head { opacity: 1; transform: none; }
     .reveal.in .bag { opacity: 1; animation: bag-land 460ms cubic-bezier(.2,.8,.2,1) calc(var(--i) * 80ms + 120ms) backwards; }
     @keyframes bag-land { from { opacity: 0; transform: translateY(-28px); } }
+    /* the tag swings when you point at a suitcase */
+    .bag:hover .bag-tag { animation: sway 1.2s ease-in-out; }
+    @keyframes sway { 20% { transform: rotate(6deg); } 45% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 100% { transform: none; } }
   }
 
   /* =====================================================================
@@ -1115,8 +1146,8 @@ const INSTITUTIONS = {
 
 // One suitcase per fact in "Baggage claim", in this order on the belt.
 // key   = the setting name in the sheet (Portfolio tab, column P); its value is the text on the suitcase
-// label = the small word on the lid (leave out to use the key)
-// size  = lg, md or sm: wider bags for what matters most to an employer
+// label = the word on the luggage tag (leave out to use the key)
+// size  = lg, md or sm: bigger bags for what matters most to an employer
 // A line break in the sheet text puts the rest on a smaller second line.
 const BAGGAGE = [
   { key: "Working", size: "md" },
@@ -1497,9 +1528,10 @@ function renderAbout(s) {
     const dd = el("dd", { class: "bag-text" }, main);
     if (extra.length) dd.append(el("small", {}, extra.join(" ")));
     bag.append(
-      el("span", { class: "bag-handle", "aria-hidden": "true" }),
-      el("span", { class: "bag-feet", "aria-hidden": "true" }),
-      el("dt", { class: "bag-label" }, b.label || b.key),   // the small word on the lid
+      el("span", { class: "bag-trolley", "aria-hidden": "true" }),
+      el("span", { class: "bag-grip", "aria-hidden": "true" }),
+      el("span", { class: "bag-wheels", "aria-hidden": "true" }),
+      el("dt", { class: "bag-tag" }, b.label || b.key),   // the luggage tag
       dd);
     bags.append(bag);
   });
