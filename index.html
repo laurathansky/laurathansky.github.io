@@ -33,6 +33,7 @@
   [CSS-08 TRACKER]       skill tracker: skills list, projects
   [CSS-09 CV]            CV tab, laid out like my Word CV
   [CSS-10 CONTACT]
+  [CSS-10b INTERNSHIP]   the Internship tab: key facts, steps, documents
   [CSS-11 FOOTER]
   [CSS-12 SMALL SCREENS]
   [CSS-13 MOTION]        animations (switched off for reduced motion)
@@ -43,14 +44,14 @@
   [HTML-00 BACKGROUND]   the soft colours behind the page
 
   [HTML-01 HEADER]  [HTML-02 HOME]   [HTML-03 TRACKER]
-  [HTML-04 CV]      [HTML-05 CONTACT] [HTML-06 FOOTER]  [HTML-07 EMAIL POPUP]
+  [HTML-04 CV]      [HTML-04b INTERNSHIP]  [HTML-05 CONTACT] [HTML-06 FOOTER]  [HTML-07 EMAIL POPUP]
 
   [JS-01 SETTINGS]       sheet link, email, email options   <- edit here
   [JS-01b INTERNSHIP DOCUMENTS]  the two PDFs from my school   <- edit here
   [JS-02 BOARD DATA]     rows on the Departures board       <- edit here
   [JS-03 CV DATA]        everything in the CV tab           <- edit here
   [JS-04 HELPERS]
-  [JS-05 TABS]           which tab shows (#about, #tracker, #cv, #contact)
+  [JS-05 TABS]           which tab shows (#about, #tracker, #cv, #internship, #contact)
   [JS-06 EMAIL]          email buttons and the popup (copy, Gmail, Outlook, app)
   [JS-07 BOARD]          draws the board and the flip animation
   [JS-08 CV]             draws the CV tab
@@ -163,7 +164,7 @@
   }
   .pill:hover { background: var(--berry); color: var(--paper); }
   .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; }
-  .pill .short { display: none; }
+  .pill .short, .tabs .narrow { display: none; }
 
   /* =====================================================================
      [CSS-04 HERO]
@@ -271,10 +272,9 @@
   /* [CSS-05b EMAIL-CTA]  the three email buttons under the pass */
   .email-cta { margin-top: clamp(12px, 2.2vh, 20px); }
   .email-title { margin: 0 0 8px; font-size: 1rem; font-weight: 800; }
-  .email-note { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: clamp(8px, 1.4vh, 12px) 0 0; font-size: 0.88rem; color: var(--muted); }
-  .docs-home { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; }   /* links to the two PDFs */
-  .docs-home a { font-weight: 700; color: var(--berry); }
-  .docs-home a:hover { color: var(--plum); }
+  .email-note { margin: clamp(8px, 1.4vh, 12px) 0 0; font-size: 0.95rem; color: var(--muted); }
+  .email-note a { font-weight: 800; color: var(--berry); }
+  .email-note a:hover { color: var(--plum); }
   .options { display: grid; gap: 8px; }
   .options-row { display: flex; }
   .options-row .option { flex: 1 1 auto; font-size: 0.9rem; padding: 8px 14px; }
@@ -559,7 +559,7 @@
   .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 0 0 72px; align-items: stretch; }
   .contact { padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 14px; font-size: clamp(1.3rem, 2.7vw, 2.1rem); font-weight: 900; letter-spacing: -0.025em; }
   .contact a { width: fit-content; text-decoration-thickness: 2px; text-decoration-color: var(--rose); }
-  .docs { grid-column: 1 / -1; padding: 28px; }                /* the two PDFs, full width */
+  .contact-more { grid-column: 1 / -1; }
   .docs-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
   .doc-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: var(--radius-s); border: 1px solid color-mix(in srgb, var(--plum) 18%, transparent); background: var(--paper); text-decoration: none; transition: border-color 160ms ease, color 160ms ease; }
   .doc-row:hover { border-color: var(--berry); color: var(--berry); }
@@ -567,6 +567,25 @@
   .doc-row small { display: block; font-size: 0.88rem; color: var(--muted); }
   .doc-row .arrow { width: 16px; height: 16px; flex: none; }
   .contact a:hover { color: var(--berry); text-decoration-color: currentColor; }
+
+  /* =====================================================================
+     [CSS-10b INTERNSHIP]  key facts in the colours of the departures board, then steps and documents
+     ===================================================================== */
+  .facts { margin: 0 0 20px; padding: 12px; border-radius: var(--radius); background: var(--plum); color: var(--paper); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .facts div { padding: 18px 18px 20px; border-radius: 10px; background: rgba(255,255,255,.055); }
+  .facts dt { font-size: 0.9rem; font-weight: 600; color: var(--rose); }
+  .facts dd { margin: 4px 0 0; font-size: 1.2rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+  .facts small { display: block; margin-top: 5px; font-size: 0.86rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: rgba(255,255,255,.78); }
+  .intern-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin: 0 0 20px; }
+  .intern-card { padding: 28px; }
+  .intern-card .section-title { font-size: 1.4rem; margin: 0 0 14px; }
+  .intern-card ul, .intern-card ol { margin: 0; padding-left: 20px; }
+  .intern-card li { margin: 0 0 10px; padding-left: 4px; }
+  .intern-card li::marker { color: var(--berry); font-weight: 800; }
+  .intern-card .text-link { display: inline-block; margin-top: 6px; }
+  .intern-docs { margin: 0 0 20px; }
+  .intern-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 12px 0 72px; }
+  .intern-end p { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.02em; }
 
   /* =====================================================================
      [CSS-11 FOOTER]
@@ -577,7 +596,7 @@
   /* =====================================================================
      [CSS-12 SMALL SCREENS]
      ===================================================================== */
-  @media (max-width: 1240px) {        /* short pill, so the menu always has room */
+  @media (max-width: 1290px) {        /* short pill, so the menu always has room */
     .pill .long { display: none; }
     .pill .short { display: inline; }
   }
@@ -586,6 +605,9 @@
     .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .scroll-cue { display: none; }
     .claim { margin-top: 56px; }
+    .facts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .facts div { grid-column: span 2; }
+    .facts div:nth-child(n+4) { grid-column: span 3; }
     /* the skills become a row of buttons you can swipe, so the projects are right there */
     .tracker-layout { grid-template-columns: minmax(0, 1fr); }
     .skills-panel { padding: 0; }
@@ -595,8 +617,14 @@
     .mark { display: none; }
     .skill-count { margin: 0; min-width: 0; }
   }
+  @media (max-width: 860px) {         /* tablets: tighter menu, "Skills" instead of "Skill tracker" */
+    .bar-inner { gap: 18px; }
+    .tabs { gap: 15px; }
+    .tabs .wide, .pill-dot { display: none; }
+    .tabs .narrow { display: inline; }
+  }
   @media (max-width: 800px) {
-    .contact-grid, .cards { grid-template-columns: minmax(0, 1fr); }
+    .contact-grid, .cards, .intern-grid { grid-template-columns: minmax(0, 1fr); }
     .cv-section { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
   }
   @media (max-width: 740px) {
@@ -605,6 +633,10 @@
     .bar-inner { flex-wrap: wrap; height: auto; padding: 8px 8px 4px 14px; gap: 2px 12px; }
     .wordmark { margin-right: auto; }
     .pill { font-size: 0.82rem; padding: 8px 12px; }
+    .facts { padding: 8px; grid-template-columns: minmax(0, 1fr); }
+    .facts div, .facts div:nth-child(n+4) { grid-column: auto; padding: 12px 14px; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; }
+    .facts dd { margin: 0; font-size: 1.08rem; }
+    .intern-end .btn { width: 100%; }
     .tabs { order: 3; width: 100%; margin: 0; padding-right: 6px; justify-content: space-between; gap: 12px; }
     .tabs a { font-size: 0.95rem; padding: 10px 0 7px; }
     html { scroll-padding-top: 112px; }
@@ -642,9 +674,7 @@
     .showing { margin-left: 0; width: 100%; }
     .cv-line { grid-template-columns: minmax(0, 1fr); }
     .cv-when { grid-column: 1; grid-row: auto; }
-    .contact, .pass-main, .docs { padding: 24px 22px; }
-    .email-note, .docs-home { flex-direction: column; }
-    .docs-home a { display: inline-block; padding: 6px 0; }
+    .contact, .pass-main, .intern-card { padding: 24px 22px; }
     /* skills: one row to swipe */
     .skills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter); }
     .skills::-webkit-scrollbar { display: none; }
@@ -782,10 +812,11 @@
     <nav class="tabs" aria-label="Sections">
       <a href="#about" data-tab="about">Home</a>
       <a href="#cv" data-tab="cv">CV</a>
-      <a href="#tracker" data-tab="tracker">Skill tracker</a>
+      <a href="#tracker" data-tab="tracker">Skill<span class="wide"> tracker</span><span class="narrow">s</span></a>
+      <a href="#internship" data-tab="internship">Internship</a>
       <a href="#contact" data-tab="contact">Contact</a>
     </nav>
-    <a class="pill" id="pill" href="#contact">
+    <a class="pill" id="pill" href="#internship">
       <span class="pill-dot" aria-hidden="true"></span>
       <span class="long">Looking for an unpaid 3-month internship from August 2027</span>
       <span class="short">Internship from Aug 2027</span>
@@ -840,7 +871,7 @@
           <div class="email-cta">
             <p class="email-title">Pick a reason and email me</p>
             <div class="options options-row" id="email-options"></div>
-            <div class="email-note"><span>About the internship (PDF):</span><ul class="docs-home" id="docs-home"></ul></div>
+            <p class="email-note">Want to know more first? <a href="#internship">See the internship details</a></p>
           </div>
         </div>
 
@@ -946,6 +977,60 @@
   </section>
 
   <!-- ===================================================================
+       [HTML-04b INTERNSHIP]  everything a company needs to know. Edit the text here;
+       the two PDFs are set in [JS-01b INTERNSHIP DOCUMENTS].
+       =================================================================== -->
+  <section class="panel" id="internship" aria-labelledby="internship-title" hidden>
+    <div class="wrap">
+      <div class="page-head">
+        <h1 class="page-title" id="internship-title">Internship</h1>
+        <p class="lede">I'm looking for an internship as the last part of my marketing degree at Business Academy Copenhagen (EK). Here's what it involves.</p>
+      </div>
+
+      <dl class="facts">
+        <div><dt>Start</dt><dd>August 2027</dd></div>
+        <div><dt>Length</dt><dd>12 weeks<small>Usually August to October</small></dd></div>
+        <div><dt>Field</dt><dd>PR, brand and communications</dd></div>
+        <div><dt>Where</dt><dd>Ideally abroad</dd></div>
+        <div><dt>Pay</dt><dd>Unpaid<small>It's part of my degree</small></dd></div>
+      </dl>
+
+      <div class="intern-grid">
+        <section class="intern-card glass">
+          <h2 class="section-title">What I can help with</h2>
+          <ul>
+            <li>Following press coverage and keeping it organised</li>
+            <li>Research on markets, competitors and trends</li>
+            <li>Presentations and campaign overviews</li>
+            <li>Preparing and hosting events</li>
+            <li>Quick website prototypes, built with AI</li>
+          </ul>
+          <a class="text-link" href="#tracker">See the projects behind this</a>
+        </section>
+        <section class="intern-card glass">
+          <h2 class="section-title">How it works</h2>
+          <ol>
+            <li>We agree on the dates and what I'll work on.</li>
+            <li>My school approves the internship and emails us both an agreement to confirm.</li>
+            <li>I join your daily work, with one person at your company as my contact.</li>
+            <li>Alongside it, I write my final exam project on a topic we choose together.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="intern-card intern-docs glass" aria-labelledby="docs-title">
+        <h2 class="section-title" id="docs-title">Documents from my school</h2>
+        <div class="docs-list" id="docs-list"></div>
+      </section>
+
+      <div class="intern-end">
+        <p>Could this fit your team?</p>
+        <button class="btn btn-main" id="internship-mail" type="button">Email me about an internship</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
        [HTML-05 CONTACT]
        =================================================================== -->
   <section class="panel" id="contact" aria-labelledby="contact-title" hidden>
@@ -963,12 +1048,10 @@
           <p class="pass-hint">Then copy my email, or open it in Gmail, Outlook or your email app.</p>
           <div class="options" id="email-options-2"></div>
         </div>
-        <!-- [HTML-05b DOCUMENTS] the two PDFs from my school. Edit them in [JS-01b] -->
-        <section class="docs glass" aria-labelledby="docs-title">
-          <h2 class="pass-title" id="docs-title">About the internship</h2>
-          <p class="pass-hint">Two short documents from my school, Business Academy Copenhagen (EK).</p>
-          <div class="docs-list" id="docs-contact"></div>
-        </section>
+        <a class="doc-row contact-more" href="#internship">
+          <span><strong>See the internship details</strong><small>Dates, how it works, and two documents from my school</small></span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
       </div>
     </div>
   </section>
@@ -1038,8 +1121,8 @@ const EMAIL_OPTIONS = [
     body: "Hi Laura,\n\nI saw your website. You should talk to:\n\n" }
 ];
 
-// [JS-01b INTERNSHIP DOCUMENTS]  the two PDFs from my school. They show under the email buttons
-// on Home and on the Contact tab. To swap one, replace the file in the "documents" folder.
+// [JS-01b INTERNSHIP DOCUMENTS]  the two PDFs from my school. They show on the
+// Internship tab. To swap one, replace the file in the "documents" folder.
 const INTERNSHIP_DOCS = [
   { label: "Internship guide for companies", about: "How it works, timing and who does what. PDF, 6 pages", file: "documents/internship-guide-for-companies.pdf" },
   { label: "Examples of internship tasks", about: "What an intern from my degree can help with. PDF, 2 pages", file: "documents/internship-task-examples.pdf" }
@@ -1173,8 +1256,8 @@ const mailto = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(
 /* =======================================================================
    [JS-05 TABS]
    ======================================================================= */
-const TABS = ["about", "tracker", "cv", "contact"];
-const TAB_TITLES = { tracker: "Skill tracker", cv: "CV", contact: "Contact" };   // shown in the browser tab
+const TABS = ["about", "tracker", "cv", "internship", "contact"];
+const TAB_TITLES = { tracker: "Skill tracker", cv: "CV", internship: "Internship", contact: "Contact" };   // shown in the browser tab
 function route() {
   let tab = location.hash.slice(1);
   if (!TABS.includes(tab)) tab = "about";
@@ -1211,17 +1294,14 @@ function renderEmailOptions() {
   });
 }
 
-// the PDF links: a short line on Home, bigger rows on the Contact tab
+// the two PDFs on the Internship tab
 function renderDocs() {
   const link = d => el("a", { href: d.file, target: "_blank", rel: "noopener" });
   INTERNSHIP_DOCS.forEach(d => {
-    const small = link(d); small.textContent = d.label;
-    const li = el("li"); li.append(small); $("docs-home").append(li);
-
     const row = link(d); row.className = "doc-row";
     const text = el("span"); text.append(el("strong", {}, d.label), el("small", {}, d.about));
     row.append(text); row.insertAdjacentHTML("beforeend", ARROW);
-    $("docs-contact").append(row);
+    $("docs-list").append(row);
   });
 }
 
@@ -1256,8 +1336,8 @@ function setupMailPopup() {
   $("mail-copy").addEventListener("click", copyEmail);
   $("mail-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });   // click outside the card
-  // the pill in the header and the CV link open the popup too
-  $("pill").addEventListener("click", e => { e.preventDefault(); openMail(EMAIL_OPTIONS[0]); });
+  // these buttons open the popup too: CV as PDF, and the button on the Internship tab
+  $("internship-mail").addEventListener("click", () => openMail(EMAIL_OPTIONS[0]));
   $("cv-pdf-link").addEventListener("click", e => { e.preventDefault(); openMail(CV_REQUEST); });
 }
 
